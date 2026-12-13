@@ -1,6 +1,6 @@
 // 이 기기 안에만 저장하는 쪽(시연 모드 ?demo=1, 서버가 없을 때). 서버 쪽(remote.js)과 같은 이름·모양의 함수를 낸다.
 // 보이는 규칙(비밀 글 가리기, 익명 이름 가리기)은 서버가 하는 일과 같은 모양으로 여기서도 한 곳(view)에서 한다.
-import { today, rid, parse, ym, datesOf } from './util.js';
+import { today, rid, parse, ym, datesOf, writable } from './util.js';
 import { seedData } from './seed.js';
 import { prepare } from './photos.js';
 import { config } from './config.js';
@@ -108,6 +108,7 @@ export function createLocal({ demo }) {
       const text = (p.text || '').trim().slice(0, 80);
       if (!p.photo && text.length < 10) throw err('short', '사진이 없으면 10자 이상 써 주세요.');
       if (p.date > today()) throw err('future', '아직 오지 않은 날이에요.');
+      if (!writable(p.date)) throw err('closed', '지난주 칸은 닫혔어요. 이번 주 칸에 써 주세요.');
       const anon = b.anon || b.anonDays.some((d) => d.date === today());
       const s = { id: rid(), bookId: p.bookId, ownerId: p.ownerId, authorId: u.id, date: p.date, text, photo: p.photo || '', thumb: p.thumb || '', blur: p.blur || '', secret: !!p.secret, secretTo: p.secret ? p.secretTo : null, anon, status: 'pending', ps: '', createdAt: Date.now() };
       db.slips.push(s); save(); return view(s, u.id);
@@ -120,6 +121,7 @@ export function createLocal({ demo }) {
     async fold(id) { const u = need(); const s = db.slips.find((x) => x.id === id && x.ownerId === u.id && x.status === 'pending'); if (!s) throw err('nofound', '이미 처리된 책갈피예요.'); s.status = 'folded'; save(); },
     async pencil(bookId, date, text) {
       const u = need(); text = (text || '').trim().slice(0, 40); if (!text) throw err('empty', '한 줄을 적어 주세요.');
+      if (!writable(date)) throw err('closed', '지난주 칸은 닫혔어요.');
       db.pencils = db.pencils.filter((p) => !(p.bookId === bookId && p.ownerId === u.id && p.date === date));
       db.pencils.push({ id: rid(), bookId, ownerId: u.id, date, text }); save();
     },

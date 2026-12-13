@@ -1,18 +1,19 @@
 // 쓰기 화면: 남의 하루에 써 주기. 링크로 온 친구는 가입 없이 이 화면이 첫 화면이고, [꽂아 두기]를 누를 때 이름·비번을 정한다.
-import { h, datesOf, ym, dowOf, dateLabel, monthNum, dayNum, DOW, today } from '../util.js';
+import { h, writable, datesOf, ym, dowOf, dateLabel, monthNum, dayNum, DOW, today } from '../util.js';
 import { toast, askIdentity, errMsg } from '../ui.js';
 
 export async function mount({ me, params, q, go, api, path }) {
   const viaLink = path.startsWith('/join/');
   let bookId, ownerId, date, book, teaser = [], code = null;
   if (viaLink) {
-    code = params[0]; ownerId = q.get('to') || ''; date = q.get('d') || today(); if (date > today()) date = today();
+    code = params[0]; ownerId = q.get('to') || ''; date = q.get('d') || today(); if (!writable(date)) date = today();   // 지난주 칸은 닫혀 있어서 오늘 칸으로
     book = await api.peek(code, ownerId, date);
     if (!ownerId || !book.members.some((m) => m.id === ownerId)) { ownerId = book.createdBy; book = await api.peek(code, ownerId, date); }   // 받는 사람을 모르면 만든 사람
     bookId = book.id; teaser = book.teaser || [];
     if (me && ownerId === me.id && book.members.some((m) => m.id === me.id)) { go(`/book/${bookId}/${me.id}/${dowOf(today())}`, true); return { el: h('div') }; }
   } else {
     [bookId, ownerId, date] = params; book = await api.getBook(bookId);
+    if (!writable(date)) { toast('지난주 칸은 닫혔어요. 오늘 칸에 써 주세요'); date = today(); }
     const pg = await api.getPage(bookId, ownerId, ym(date)), dow = dowOf(date);
     teaser = datesOf(ym(date), dow).filter((d) => d < date).slice(-2).map((d) => { const s = pg.slips.find((x) => x.date === d); return { date: d, text: s && !s.locked ? s.text : '', locked: !!s?.locked, thumb: s?.thumb || '', ps: s?.ps || '', authorName: s?.authorName || '' }; });
   }

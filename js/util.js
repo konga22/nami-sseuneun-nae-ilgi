@@ -39,3 +39,6 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // 받침 있으면 '이', 없으면 '가' (이름 뒤에 붙이는 말)
 export const iga = (n) => { const c = (n || '').trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '이' : '가'; };
+// 이번 주(월~일) 월요일. 써 줄 수 있는 칸은 이번 주 월요일부터 오늘까지다(지난주 칸은 닫힘).
+export const weekStart = (s = today()) => { const d = parse(s); d.setDate(d.getDate() - dowOf(s)); return ymd(d); };
+export const writable = (date, now = today()) => date <= now && date >= weekStart(now);

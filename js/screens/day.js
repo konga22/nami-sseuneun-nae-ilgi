@@ -1,14 +1,17 @@
 // 요일 면: 한 면 = 그달의 한 요일, 칸 = 1~5주차. 이 앱의 중심 화면.
-import { h, put, iga, DOW, today, datesOf, monthNum, dayNum, dowOf, ym, addMonths, reduced, sleep } from '../util.js';
+import { h, put, iga, writable, DOW, today, datesOf, monthNum, dayNum, dowOf, ym, addMonths, reduced, sleep } from '../util.js';
 import { config } from '../config.js';
 import { sheet, pick, toast, share, joinLink, errMsg } from '../ui.js';
 
 const seenKey = (id) => `ilgi:seen:${id}`;
+const TILT = [-2.5, 1.8, -1.2, 2.2, -0.8];
+const DUMMY = '오늘은 하루 종일 비가 와서 괜히 마음이 느긋했고 저녁엔 오랜만에 따뜻한 국물이 먹고 싶어졌다 ';
 
 export async function mount({ me, params, q, go, api }) {
   const [bookId, ownerId] = params; let dow = +params[2]; const month = q.get('m') || ym(today());
   let book = await api.getBook(bookId), data = await api.getPage(bookId, ownerId, month), last = '', peopleOpen = false;
   const ownerName = () => book.members.find((m) => m.id === ownerId)?.name || '';
+  document.getElementById('screen')?.classList.add('grid');
   const mine = ownerId === me.id, T = today(), nowMonth = month === ym(T);
   const pasted = sessionStorage.getItem('ilgi:pasted'); sessionStorage.removeItem('ilgi:pasted');
   let pastedPending = pasted;
@@ -61,20 +64,21 @@ export async function mount({ me, params, q, go, api }) {
   function cell(date, i) {
     if (!date) return h('div', { class: 'cell cell--none' });
     const slips = data.slips.filter((s) => s.date === date), s = slips[0], pen = data.pencils.find((p) => p.date === date), future = date > T, isToday = date === T;
-    const tag = h('span', { class: 'tag' }, `${monthNum(date)}.${dayNum(date)}`, h('b', { text: DOW[dow] }));
+    const tag = h('span', { class: 'tag' }, h('b', { text: `${monthNum(date)}.${dayNum(date)}` }), `${i + 1}주`);
+    const main = h('div', { class: 'cell__main' });
     const c = h('button', { class: `cell${future ? ' cell--future' : ''}${s?.locked ? ' lock' : ''}${s && s.id === pastedPending ? ' pasting' : ''}`, 'aria-label': `${monthNum(date)}월 ${dayNum(date)}일` });
-    c.append(tag);
+    c.append(tag, main);
     if (s) {
       const body = h('div', { class: 'cell__body' });
       const txt = h('div', { class: 'cell__txt' });
-      if (s.locked) { txt.append(h('div', { class: 'fakeln', style: { width: '92%' } }), h('div', { class: 'fakeln', style: { width: `${Math.min(80, 30 + s.fakeLen)}%` } })); }
+      if (s.locked) { txt.append(h('div', { class: 'ink', 'aria-hidden': 'true', text: DUMMY.repeat(3).slice(0, Math.max(20, Math.min(60, s.fakeLen || 30))) })); }
       else put(txt, h('div', { class: 'ink', text: s.text || '(사진만 붙었어요)' }), h('div', { class: 'by', text: `— ${s.authorName}` }), s.ps ? h('div', { class: 'ps', text: s.ps }) : null);
       body.append(txt);
-      if (s.hasPhoto) body.append(h('div', { class: 'photo', style: { '--tilt': `${((i * 7) % 5) - 2}deg` } }, h('img', { src: s.thumb, alt: '', loading: 'lazy' })));
-      c.append(body);
-      if (pen && !s.locked) c.append(h('div', { class: 'pen', text: pen.text, style: { marginTop: '2px' } }));
+      if (s.hasPhoto) body.append(h('div', { class: 'photo', style: { '--tilt': `${TILT[i % 5]}deg` } }, h('img', { src: s.thumb, alt: '', loading: 'lazy' })));
+      main.append(body);
+      if (pen && !s.locked) main.append(h('div', { class: 'pen', text: pen.text, style: { marginTop: '2px' } }));
       if (s.locked) c.append(h('span', { class: 'secret-mark', text: '비밀!' }));
-      else if (s.secret) tag.append(h('span', { class: 'secret-note', text: `${s.secretToName}에게만` }));
+      else if (s.secret) main.prepend(h('span', { class: 'secret-note', text: `${s.secretToName}에게만` }));
       if (slips.length > 1) c.append(h('span', { class: 'more', text: `+${slips.length - 1}` }));
       if (s.id === pastedPending) c.append(h('i', { class: 'tape' }));
       c.onclick = async () => {
@@ -84,11 +88,14 @@ export async function mount({ me, params, q, go, api }) {
         if (id) go(`/slip/${id}`);
       };
     } else if (pen) {
-      c.append(h('div', { class: 'cell__body' }, h('div', { class: 'cell__txt' }, h('div', { class: 'pen', text: pen.text }))));
-      c.onclick = () => (mine ? pencilSheet(date) : go(`/write/${bookId}/${ownerId}/${date}`));
+      main.append(h('div', { class: 'cell__body' }, h('div', { class: 'cell__txt' }, h('div', { class: 'pen', text: pen.text }))));
+      if (writable(date)) c.onclick = () => (mine ? pencilSheet(date) : go(`/write/${bookId}/${ownerId}/${date}`)); else c.disabled = true;
     } else if (!future) {
-      if (isToday) tag.after(h('span', { class: 'cell__now', text: '오늘' }));
-      c.onclick = () => (mine ? pencilSheet(date) : go(`/write/${bookId}/${ownerId}/${date}`));
+      if (!writable(date)) { c.classList.add('cell--closed'); c.disabled = true; main.append(h('span', { class: 'closed', text: '지나간 칸' })); c.setAttribute('aria-label', `${monthNum(date)}월 ${dayNum(date)}일, 지난주라 닫힌 칸`); }
+      else {
+        if (isToday) tag.append(h('span', { class: 'cell__now', text: '오늘' }));
+        c.onclick = () => (mine ? pencilSheet(date) : go(`/write/${bookId}/${ownerId}/${date}`));
+      }
     } else c.disabled = true;
     return c;
   }

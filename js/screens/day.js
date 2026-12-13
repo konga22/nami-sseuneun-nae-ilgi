@@ -2,6 +2,7 @@
 import { h, put, iga, writable, DOW, today, datesOf, monthNum, dayNum, dowOf, ym, addMonths, reduced, sleep } from '../util.js';
 import { config } from '../config.js';
 import { sheet, pick, toast, share, joinLink, errMsg } from '../ui.js';
+import { loadPair, whoSheet } from '../pair.js';
 
 const seenKey = (id) => `ilgi:seen:${id}`;
 const TILT = [-2.5, 1.8, -1.2, 2.2, -0.8];
@@ -10,6 +11,7 @@ const DUMMY = '오늘은 하루 종일 비가 와서 괜히 마음이 느긋했�
 export async function mount({ me, params, q, go, api }) {
   const [bookId, ownerId] = params; let dow = +params[2]; const month = q.get('m') || ym(today());
   let book = await api.getBook(bookId), data = await api.getPage(bookId, ownerId, month), last = '', peopleOpen = false;
+  let pairInfo = ownerId === me.id ? await loadPair(api, bookId) : null;   // 오늘의 짝(내 면에서만)
   const ownerName = () => book.members.find((m) => m.id === ownerId)?.name || '';
   document.getElementById('screen')?.classList.add('grid');
   const mine = ownerId === me.id, T = today(), nowMonth = month === ym(T);
@@ -72,7 +74,7 @@ export async function mount({ me, params, q, go, api }) {
       const body = h('div', { class: 'cell__body' });
       const txt = h('div', { class: 'cell__txt' });
       if (s.locked) { txt.append(h('div', { class: 'ink', 'aria-hidden': 'true', text: DUMMY.repeat(3).slice(0, Math.max(20, Math.min(60, s.fakeLen || 30))) })); }
-      else put(txt, h('div', { class: 'ink', text: s.text || '(사진만 붙었어요)' }), h('div', { class: 'by', text: `— ${s.authorName}` }), s.ps ? h('div', { class: 'ps', text: s.ps }) : null);
+      else put(txt, h('div', { class: 'ink', text: s.text || '(사진만 붙었어요)' }), h('div', { class: 'by' }, `— ${s.authorName}`, s.imagined ? h('span', { class: 'imag', text: '상상' }) : null), s.ps ? h('div', { class: 'ps', text: s.ps }) : null);
       body.append(txt);
       if (s.hasPhoto) body.append(h('div', { class: 'photo', style: { '--tilt': `${TILT[i % 5]}deg` } }, h('img', { src: s.thumb, alt: '', loading: 'lazy' })));
       main.append(body);
@@ -113,23 +115,31 @@ export async function mount({ me, params, q, go, api }) {
     const a = ackSlip(), hour = new Date().getHours();
     banner.replaceChildren();
     if (a) banner.append(h('div', { class: 'banner' }, h('b', { text: `${ownerName()}${iga(ownerName())} 추신을 달았어요` }), ` — "${a.ps}"`));
-    let btn;
+    let btn, extra = null;
+    const pair = mine && pairInfo?.pair, ask = () => whoSheet({ bookId, info: pairInfo, go });
     if (a) btn = h('button', { class: 'big', text: '그럼 내 일기도 써 줄래?', onclick: async () => { await mySay(); localStorage.setItem(seenKey(a.id), '1'); paintFoot(); } });
-    else if (mine && book.pending) btn = h('button', { class: 'big', text: `책갈피 ${book.pending}장 읽기`, onclick: () => go(`/marks/${bookId}`) });
+    else if (mine && book.pending) {
+      btn = h('button', { class: 'big', text: `책갈피 ${book.pending}장 읽기`, onclick: () => go(`/marks/${bookId}`), style: { flex: '1.5' } });
+      if (pair) btn = h('div', { class: 'foot__row' }, h('button', { class: 'big big--line', text: pairInfo.done ? '다른 친구도 써 주기' : `${pair.name} 써 주기`, onclick: ask }), btn);
+    }
     else if (mine && hour >= config.pencilHour && !data.slips.some((s) => s.date === T) && !data.pencils.some((p) => p.date === T)) btn = h('button', { class: 'big', text: '연필로 한 줄 남기기', onclick: () => pencilSheet(T) });
+    else if (pair) {
+      btn = h('button', { class: 'big', text: pairInfo.done ? '다른 친구도 써 주기' : `오늘의 짝 · ${pair.name} 써 주기`, onclick: ask });
+      extra = h('button', { class: 'link', text: '오늘 내 일기 부탁하기', onclick: mySay });
+    }
     else if (mine) btn = h('button', { class: 'big', text: '오늘 일기 부탁하기', onclick: mySay });
     else btn = h('button', { class: 'big', text: `${ownerName()} 오늘 일기 써 주기`, onclick: () => go(`/write/${bookId}/${ownerId}/${T}`) });
-    foot.replaceChildren(btn);
+    foot.replaceChildren(btn, ...(extra ? [extra] : []));
   }
   async function refresh(force) {
-    const [b, v] = await Promise.all([api.getBook(bookId), api.pageVersion ? api.pageVersion(bookId, ownerId, month) : null]);
-    const k = JSON.stringify([b, v]);
+    const [b, v, pr] = await Promise.all([api.getBook(bookId), api.pageVersion ? api.pageVersion(bookId, ownerId, month) : null, mine ? loadPair(api, bookId) : null]);
+    const k = JSON.stringify([b, v, pr]);
     if (!force && k === last) return;
     const d = await api.getPage(bookId, ownerId, month);
-    last = k; book = b; data = d; paintBar(); paintPage(); paintFoot(); paintPeople();
+    last = k; book = b; data = d; pairInfo = pr; paintBar(); paintPage(); paintFoot(); paintPeople();
   }
 
-  paintDays(); paintPeople(); paintPage(); paintFoot(); Promise.all([Promise.resolve(book), api.pageVersion ? api.pageVersion(bookId, ownerId, month) : null]).then((x) => { last = JSON.stringify(x); }).catch(() => {});
+  paintDays(); paintPeople(); paintPage(); paintFoot(); Promise.all([Promise.resolve(book), api.pageVersion ? api.pageVersion(bookId, ownerId, month) : null, Promise.resolve(pairInfo)]).then((x) => { last = JSON.stringify(x); }).catch(() => {});
   // 옆으로 밀면 책장 넘김
   let sx = 0, sy = 0;
   page.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });

@@ -45,6 +45,10 @@ function sticker(c, cx, cy, s = 1) {
   box(c, -96, -44, 192, 88, YEL, 6);
   c.fillStyle = INK; c.font = `700 54px ${HAND}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('비밀!', 0, 4); c.restore();
 }
+function imag(c, x, y) {   // [상상] 딱지
+  c.save(); c.translate(x, y); c.rotate(-3 * Math.PI / 180); box(c, 0, 0, 84, 36, YEL, 4);
+  c.fillStyle = INK; c.font = `700 22px ${UI}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('상상', 42, 19); c.restore(); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+}
 function base(c, title, sub, file) {
   seed = 7;
   c.fillStyle = GRAY; c.fillRect(0, 0, W, H);
@@ -87,7 +91,7 @@ async function dayCard(c, api, [bookId, ownerId, dowS, month]) {
         sticker(c, 480, y + 120);
       } else {
         c.fillStyle = INK; c.font = `400 40px ${HAND}`; wrap(c, s.text, tw, 2).forEach((t, k) => c.fillText(t, 72, y + 92 + k * 46));
-        c.fillStyle = PENCIL; c.font = `400 24px ${UI}`; c.fillText(`— ${s.authorName}`, 72, y + 200);
+        c.fillStyle = PENCIL; c.font = `400 24px ${UI}`; c.fillText(`— ${s.authorName}`, 72, y + 200); if (s.imagined) imag(c, 72 + c.measureText(`— ${s.authorName}`).width + 16, y + 176);
         if (s.ps) { c.fillStyle = PENCIL; c.font = `400 38px ${HAND}`; c.fillText(`P.S. ${s.ps}`, 260, y + 204); }
       }
     } else if (pen) { c.fillStyle = PENCIL; c.font = `400 40px ${HAND}`; c.fillText(pen.text, 72, y + 110); }
@@ -105,7 +109,7 @@ async function slipCard(c, api, [id]) {
   if (s.locked) { c.fillStyle = '#D9D9D9'; c.fillRect(190, 1360, 700, 20); c.fillRect(190, 1405, 460, 20); }
   else {
     c.fillStyle = INK; c.font = `400 44px ${HAND}`; wrap(c, s.text, 700, 3).forEach((t, k) => c.fillText(t, 190, 1370 + k * 54));
-    c.fillStyle = PENCIL; c.font = `400 26px ${UI}`; c.fillText(`— ${s.authorName}`, 190, 1520);
+    c.fillStyle = PENCIL; c.font = `400 26px ${UI}`; c.fillText(`— ${s.authorName}`, 190, 1520); if (s.imagined) imag(c, 190 + c.measureText(`— ${s.authorName}`).width + 16, 1494);
     if (s.ps) { c.fillStyle = PENCIL; c.font = `400 44px ${HAND}`; c.fillText(`P.S. ${s.ps}`, 380, 1524); }
   }
   footer(c, appBase());

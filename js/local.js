@@ -31,7 +31,7 @@ export function createLocal({ demo }) {
       authorId: known ? s.authorId : null, authorName: known ? name(s.authorId) : '익명', mine: v === s.authorId,
       locked, fakeLen: locked ? s.text.length : 0, text: locked ? '' : s.text, ps: locked ? '' : s.ps,
       photo: locked ? '' : s.photo, thumb: locked ? s.blur : s.thumb, hasPhoto: !!(s.thumb || s.blur),
-      secretToName: !locked && s.secret ? name(s.secretTo) : '', createdAt: s.createdAt,
+      secretToName: !locked && s.secret ? name(s.secretTo) : '', imagined: !!s.imagined, createdAt: s.createdAt,
     };
   }
   const bookView = (b, u) => ({
@@ -110,7 +110,7 @@ export function createLocal({ demo }) {
       if (p.date > today()) throw err('future', '아직 오지 않은 날이에요.');
       if (!writable(p.date)) throw err('closed', '지난주 칸은 닫혔어요. 이번 주 칸에 써 주세요.');
       const anon = b.anon || b.anonDays.some((d) => d.date === today());
-      const s = { id: rid(), bookId: p.bookId, ownerId: p.ownerId, authorId: u.id, date: p.date, text, photo: p.photo || '', thumb: p.thumb || '', blur: p.blur || '', secret: !!p.secret, secretTo: p.secret ? p.secretTo : null, anon, status: 'pending', ps: '', createdAt: Date.now() };
+      const s = { id: rid(), bookId: p.bookId, ownerId: p.ownerId, authorId: u.id, date: p.date, text, photo: p.photo || '', thumb: p.thumb || '', blur: p.blur || '', secret: !!p.secret, secretTo: p.secret ? p.secretTo : null, anon, imagined: !!p.imagined, status: 'pending', ps: '', createdAt: Date.now() };
       db.slips.push(s); save(); return view(s, u.id);
     },
     async pending(bookId) { const u = need(); return db.slips.filter((s) => s.bookId === bookId && s.ownerId === u.id && s.status === 'pending').sort((a, c) => a.createdAt - c.createdAt).map((s) => view(s, u.id)); },
@@ -135,6 +135,21 @@ export function createLocal({ demo }) {
     async reveal(id) { const u = need(); const s = db.slips.find((x) => x.id === id); if (!s) throw err('nofound', '사라진 글이에요.'); if (!db.reveals.some((r) => r.slipId === id && r.userId === u.id)) { db.reveals.push({ slipId: id, userId: u.id }); save(); } return { name: name(s.authorId) }; },
     async pageVersion(bookId, ownerId, month) { const p = await this.getPage(bookId, ownerId, month); return JSON.stringify([p.slips.map((s) => [s.id, s.ps, s.locked, s.authorId]), p.pencils]); },
     async adStart() {},
+    // 오늘의 짝: 평소엔 자기를 뺀 멤버를 (날짜 번호 + 내 자리)로 돌리고, 익명 다이어리·익명 데이엔 다이어리 코드·날짜·내 id를 섞은 해시로 돌린다(순번으로 작성자를 못 맞히게). 자기 짝만 돌려준다.
+    async todayPair(bookId) {
+      const u = need(); const b = book(bookId); if (!member(b, u.id)) throw err('notmember', '이 다이어리의 사람이 아니에요.');
+      const t = today(), others = b.members.filter((id) => id !== u.id); let pick = null;
+      if (others.length) {
+        if (b.anon || b.anonDays.some((d) => d.date === t)) { let x = 7; for (const c of `${b.code}${t}${u.id}`) x = (Math.imul(x, 31) + c.charCodeAt(0)) | 0; pick = others[Math.abs(x) % others.length]; }
+        else pick = others[(Math.floor(parse(t) / 864e5) + b.members.indexOf(u.id)) % others.length];
+      }
+      const todays = db.slips.filter((s) => s.bookId === bookId && s.date === t && s.status !== 'folded');
+      return {
+        pair: pick ? { id: pick, name: name(pick) } : null,
+        done: !!pick && todays.some((s) => s.ownerId === pick && s.authorId === u.id),
+        members: others.map((id) => ({ id, name: name(id), has: todays.some((s) => s.ownerId === id), mine: todays.some((s) => s.ownerId === id && s.authorId === u.id) })),
+      };
+    },
     prepare: (f) => prepare(f, 720),
   };
 }

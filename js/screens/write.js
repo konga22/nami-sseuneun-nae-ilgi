@@ -18,7 +18,7 @@ export async function mount({ me, params, q, go, api, path }) {
     teaser = datesOf(ym(date), dow).filter((d) => d < date).slice(-2).map((d) => { const s = pg.slips.find((x) => x.date === d); return { date: d, text: s && !s.locked ? s.text : '', locked: !!s?.locked, thumb: s?.thumb || '', ps: s?.ps || '', authorName: s?.authorName || '' }; });
   }
   const owner = book.members.find((m) => m.id === ownerId)?.name || book.ownerName || '친구';
-  const f = { photo: '', thumb: '', blur: '', text: '', secret: false, to: ownerId }, busy = { v: false };
+  const f = { photo: '', thumb: '', blur: '', text: '', secret: false, to: ownerId, imagined: false }, busy = { v: false };
   const others = book.members.filter((m) => m.id !== me?.id);
 
   // 지난주 칸(시간여행의 핵심 장면)
@@ -44,7 +44,11 @@ export async function mount({ me, params, q, go, api, path }) {
   };
   paintPick();
 
-  const ta = h('textarea', { maxlength: '80', rows: '3', placeholder: '오늘 얘가 제일 웃겼던 순간은?', 'aria-label': '일기 2~4줄' });
+  const HINT = '오늘 얘가 제일 웃겼던 순간은?', IMAG = ['오늘 못 봤지만, 지금쯤 뭐 하고 있을 것 같아?', '오늘 얘가 100% 먹었을 것 같은 메뉴와 행적을 지어내 보기', '인스타 스토리나 카톡 말투 보고 오늘 하루 멋대로 추리하기'];
+  const ta = h('textarea', { maxlength: '80', rows: '3', placeholder: HINT, 'aria-label': '일기 2~4줄' });
+  const modeNote = h('div', { class: 'anon-line', text: '' });
+  const mBtn = (label, v) => h('button', { class: 'kind', 'aria-pressed': String(f.imagined === v), text: label, onclick: () => { f.imagined = v; ta.placeholder = v ? IMAG[Math.floor(Math.random() * IMAG.length)] : HINT; refresh(); } });
+  const modes = h('div', { class: 'modes' });
   const count = h('div', { class: 'count', text: '0/80' });
   const chips = h('div', { class: 'chips' });
   const sw = h('button', { class: 'sw', role: 'switch', 'aria-checked': 'false', 'aria-label': '비밀로 쓰기' });
@@ -56,6 +60,7 @@ export async function mount({ me, params, q, go, api, path }) {
     const ok = !!f.photo || f.text.trim().length >= 10;
     send.disabled = !ok || busy.v; count.textContent = `${f.text.length}/80`;
     sw.setAttribute('aria-checked', f.secret);
+    modes.replaceChildren(mBtn('오늘 같이 있었어', false), mBtn('오늘 못 봤어 · 상상 일기', true)); modeNote.textContent = f.imagined ? '붙이면 칸 구석에 [상상] 딱지가 붙어요. 주인이 P.S.로 반박할 거예요!' : ''; modeNote.style.display = f.imagined ? '' : 'none';
     chips.style.display = f.secret ? '' : 'none';
     chips.replaceChildren(...[...book.members.filter((m) => m.id !== me?.id)].map((m) => h('button', { class: 'chip', 'aria-pressed': f.to === m.id, text: `${m.name}에게만`, onclick: () => { f.to = m.id; refresh(); } })));
   }
@@ -71,14 +76,14 @@ export async function mount({ me, params, q, go, api, path }) {
       if (!user) { user = await askIdentity('signup'); if (!user) { busy.v = false; refresh(); return; } }
       if (viaLink) book = await api.join(code);
       if (user.id === ownerId) { busy.v = false; toast('내 일기는 남이 써 줘요'); return go(`/book/${bookId}/${user.id}/${dowOf(today())}`); }
-      await api.submitSlip({ bookId, ownerId, date, text: f.text, photo: f.photo, thumb: f.thumb, blur: f.blur, secret: f.secret, secretTo: f.secret ? (f.to === user.id ? ownerId : f.to) : null });
+      await api.submitSlip({ bookId, ownerId, date, text: f.text, photo: f.photo, thumb: f.thumb, blur: f.blur, secret: f.secret, secretTo: f.secret ? (f.to === user.id ? ownerId : f.to) : null, imagined: f.imagined });
       go(`/done/${bookId}/${ownerId}`, true);
     } catch (e) { busy.v = false; refresh(); toast(errMsg(e)); }
   };
 
   const el = h('div', { style: { display: 'contents' } },
     h('div', { class: 'bar' }, h('button', { class: 'bar__side', text: viaLink && !me ? '' : '닫기', onclick: () => history.length > 1 ? history.back() : go('/') }), h('div', { class: 'bar__title', style: { fontSize: '13px', color: 'var(--sub)', fontFamily: 'var(--f-sans)', fontWeight: 500 }, text: book.name }), h('div', { class: 'bar__side' })),
-    past, h('h1', { class: 'write-title', text: `${owner}의 ${dateLabel(date)}` }), note, pickBox, file,
+    modes, past, h('h1', { class: 'write-title', text: `${owner}의 ${dateLabel(date)}` }), note, modeNote, pickBox, file,
     h('div', { class: 'say' }, ta, count), swRow, chips, h('div', { style: { flex: 1 } }), h('div', { class: 'foot' }, send));
   refresh();
   return { el };

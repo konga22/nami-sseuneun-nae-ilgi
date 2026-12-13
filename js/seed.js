@@ -50,6 +50,9 @@ export function seedData(hash) {
   drop('b-friends', U.하윤.id, past(1)); drop('b-friends', U.지수.id, past(2));
   slips.push({ id: rid(), bookId: 'b-friends', ownerId: U.하윤.id, authorId: U.민수.id, date: past(1), text: '아무한테도 말하지 마. 어제 그 애가 먼저 연락했다고 하더라.', ...ph(2), secret: true, secretTo: U.준호.id, anon: false, status: 'pasted', ps: '입 무겁다', createdAt: Date.now() - 8e7 });
   slips.push({ id: rid(), bookId: 'b-friends', ownerId: U.지수.id, authorId: U.하윤.id, date: past(2), text: '네 생일 선물 뭐 살지 정했다. 힌트: 먹는 거 아님.', ...ph(4), secret: true, secretTo: U.지수.id, anon: false, status: 'pasted', ps: '기대할게', createdAt: Date.now() - 1.6e8 });
+  // 상상 일기 한 장: 못 본 날 지어서 써 준 글(주인이 P.S.로 반박)
+  drop('b-friends', U.지수.id, past(3));
+  slips.push({ id: rid(), bookId: 'b-friends', ownerId: U.지수.id, authorId: U.준호.id, date: past(3), text: '오늘 못 봤지만 분명 점심으로 라면 끓여 먹고 낮잠 잤을 듯.', photo: '', thumb: '', blur: '', secret: false, secretTo: null, anon: false, imagined: true, status: 'pasted', ps: '나 그때 과제했거든!', createdAt: parse(past(3)).getTime() + 7e7 });
   // 책갈피(주인이 아직 안 읽은 글): 오늘 칸은 비워 둔다
   drop('b-friends', U.지수.id, past(1));
   slips.push({ id: rid(), bookId: 'b-friends', ownerId: U.지수.id, authorId: U.민수.id, date: now, text: '오늘 발표 준비하는 모습이 꽤 멋있었다. 긴장은 좀 풀자.', ...ph(0), secret: false, secretTo: null, anon: false, status: 'pending', ps: '', createdAt: Date.now() - 6e5 });

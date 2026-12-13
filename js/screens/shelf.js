@@ -1,10 +1,15 @@
 // 책장(홈): 무리마다 다이어리 한 권. 누를 것은 책과 아래 큰 버튼 하나.
 import { h, today, ym, monthNum, dowOf } from '../util.js';
 import { sheet, pick, toast, share, joinLink, errMsg } from '../ui.js';
+import { loadPair } from '../pair.js';
 
 export async function mount({ me, go, api }) {
   document.getElementById('screen')?.classList.add('shelfbg');
-  let books = await api.listBooks(), last = '';
+  let books = await api.listBooks(), last = '', pairs = [];
+  const loadPairs = async () => (await Promise.all(books.map(async (b) => [b, await loadPair(api, b.id)]))).filter(([, p]) => p && !p.done);   // 오늘 아직 안 써 준 짝이 있는 다이어리
+  pairs = await loadPairs();
+  const band = h('div', { style: { display: 'contents' } });
+  const paintBand = () => { const first = pairs[0]; band.replaceChildren(...(first ? [h('button', { class: 'pairband', onclick: () => go(`/write/${first[0].id}/${first[1].pair.id}/${today()}`) }, h('span', { text: `오늘의 짝: ${first[0].name} · ${first[1].pair.name}` }), h('b', { text: '써 주기' }))] : [])); };
   const grid = h('div', { class: 'shelf' }), foot = h('div', { class: 'foot' });
   const ownBook = books.find((b) => b.createdBy === me.id);
 
@@ -41,13 +46,13 @@ export async function mount({ me, go, api }) {
       ? h('button', { class: 'big big--line', text: '나도 내 일기 부탁하기', onclick: ask })
       : books.length ? h('button', { class: 'big big--line', text: '오늘 내 일기 부탁하기', onclick: ask }) : h('button', { class: 'big', text: '새 다이어리 만들기', onclick: newBook }));
   };
-  paint();
+  paint(); paintBand();
   const el = h('div', { style: { display: 'contents' } },
-    h('div', { class: 'bar' }, h('div', { class: 'bar__side' }), h('h1', { class: 'bar__title', text: '내 책장' }), h('div', { class: 'bar__side bar__side--r' }, h('button', { text: me.name, 'aria-label': '내 계정', onclick: account }))),
+    h('div', { class: 'bar' }, h('div', { class: 'bar__side' }), h('h1', { class: 'bar__title', text: '내 책장' }), h('div', { class: 'bar__side bar__side--r' }, h('button', { text: me.name, 'aria-label': '내 계정', onclick: account }))), band,
     h('div', { class: 'kinds' }, h('button', { class: 'kind', 'aria-pressed': 'true', text: '친구끼리' }), h('button', { class: 'kind', 'aria-disabled': 'true', text: '연인끼리', onclick: () => toast('곧 열려요') })),
     grid, foot);
   el.querySelector('.kind[aria-disabled]').style.opacity = '.4';
   return {
-    el, async poll() { const n = await api.listBooks(), k = JSON.stringify(n); if (k !== last) { last = k; books = n; paint(); } },
+    el, async poll() { const n = await api.listBooks(); books = n; const pr = await loadPairs(), k = JSON.stringify([n, pr.map(([b, p]) => [b.id, p.pair.id])]); if (k !== last) { last = k; pairs = pr; paint(); paintBand(); } },
   };
 }

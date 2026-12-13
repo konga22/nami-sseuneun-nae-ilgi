@@ -10,7 +10,7 @@ export async function mount({ me, params, go, api }) {
   const card = (s, cls) => {
     const c = h('div', { class: `slip ${cls}${s.locked ? ' lock' : ''}` });
     if (cls !== 'top') return c;
-    c.append(h('div', { class: 'by', text: `${s.authorName} · ${dateLabel(s.date)}` }));
+    c.append(h('div', { class: 'by' }, `${s.authorName} · ${dateLabel(s.date)}`, s.imagined ? h('span', { class: 'imag', text: '상상' }) : null));
     if (s.hasPhoto) c.append(h('div', { style: { position: 'relative' } }, h('img', { class: 'pic', src: s.thumb, alt: '' }), s.locked ? h('span', { class: 'secret-mark', text: '비밀!' }) : null));
     else if (s.locked) c.append(h('span', { class: 'secret-mark', style: { position: 'relative', alignSelf: 'center', top: 0, right: 0, margin: '12px 0' }, text: '비밀!' }));
     if (s.locked) c.append(h('div', { class: 'fakeln', style: { width: '90%' } }), h('div', { class: 'fakeln', style: { width: '60%' } }));

@@ -54,7 +54,8 @@ export function createRemote(config) {
     getPage: (b, o, m) => rpc('ilgi_get_page', { p_book: b, p_owner: o, p_month: m }),
     pageVersion: (b, o, m) => rpc('ilgi_page_version', { p_book: b, p_owner: o, p_month: m }),
     slip: (id) => rpc('ilgi_get_slip', { p_slip: id }),
-    submitSlip: (p) => rpc('ilgi_submit', { p_book: p.bookId, p_owner: p.ownerId, p_day: p.date, p_text: p.text || '', p_photo: p.photo || '', p_thumb: p.thumb || '', p_blur: p.blur || '', p_secret: !!p.secret, p_secret_to: p.secret ? p.secretTo : null }),
+    submitSlip: (p) => rpc('ilgi_submit', { p_book: p.bookId, p_owner: p.ownerId, p_day: p.date, p_text: p.text || '', p_photo: p.photo || '', p_thumb: p.thumb || '', p_blur: p.blur || '', p_secret: !!p.secret, p_secret_to: p.secret ? p.secretTo : null, ...(p.imagined ? { p_imagined: true } : {}) }),   // 상상 일기일 때만 보낸다(서버에 새 칸 마이그레이션이 적용되기 전에도 옛 글쓰기는 되게)
+    todayPair: async (b) => { try { return await rpc('ilgi_today_pair', { p_book: b }); } catch (e) { if (e.code === 'auth' || e.code === 'net') throw e; return null; } },   // 서버에 아직 함수가 없으면 null → 화면은 오늘의 짝 없이 옛 모양
     pending: (b) => rpc('ilgi_pending', { p_book: b }),
     paste: (id, ps) => rpc('ilgi_paste', { p_slip: id, p_ps: ps || '' }),
     fold: (id) => rpc('ilgi_fold', { p_slip: id }),

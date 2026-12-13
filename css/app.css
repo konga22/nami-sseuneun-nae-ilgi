@@ -413,3 +413,20 @@ img[src*="paint-"] { image-rendering: pixelated; }
 .ad__box { aspect-ratio: auto; width: 86%; align-items: stretch; }
 .ad__line { text-align: left; font-size: 16px; }
 .ad__url { text-align: center; }
+
+/* 오늘의 짝: 책장 위 띠, 바텀시트 카드, 상상 딱지, 쓰기 모드 */
+.pairband { flex: 0 0 auto; height: 44px; margin: 8px var(--edge) 0; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; background: var(--yellow); box-shadow: 3px 3px 0 #000; font-family: var(--f-serif); font-size: 14px; position: relative; }
+.pairband::after { content: ''; position: absolute; inset: 0; border: 2.5px solid #000; pointer-events: none; filter: url(#wob); }
+.pairband b { font-weight: 700; font-size: 14px; }
+.foot__row { display: flex; gap: var(--s2); }
+.foot__row .big { flex: 1; min-width: 0; padding: 0 6px; }
+.pair-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 16px; background: var(--yellow); box-shadow: 4px 4px 0 #000; text-align: left; font-family: var(--f-serif); }
+.pair-card::after { content: ''; position: absolute; inset: 0; border: 3px solid #000; pointer-events: none; filter: url(#wob); }
+.pair-card small { font-size: 12px; } .pair-card b { font-size: 24px; } .pair-card span { font-size: 13px; color: #000; }
+.who-chips { padding: 0; }
+.who-chips .chip { display: flex; align-items: center; gap: 6px; }
+.who-chips .chip small { font-size: 11px; color: var(--pencil); }
+.dot { width: 8px; height: 8px; background: var(--accent); border: 1.5px solid #000; display: inline-block; }
+.imag { display: inline-block; margin-left: 8px; padding: 0 5px; font-family: var(--f-serif); font-size: 11px; font-weight: 700; color: #000; background: var(--yellow); border: 2px solid #000; transform: rotate(-3deg); line-height: 1.5; vertical-align: middle; }
+.modes { flex: 0 0 auto; display: flex; gap: var(--s2); padding: var(--s2) var(--edge) 0; }
+.modes .kind { flex: 1; padding: 8px 6px; font-size: 13px; }

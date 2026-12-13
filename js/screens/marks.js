@@ -1,5 +1,5 @@
 // 책갈피 읽기(주인): 쪽지가 기울어 겹쳐 있다. P.S. 한 줄을 달아 [다이어리에 붙이기] 또는 [접어 버리기].
-import { h, put, dateLabel, dowOf, ym, today } from '../util.js';
+import { h, put, dateLabel, dowOf, ym, today, sleep } from '../util.js';
 import { toast, errMsg } from '../ui.js';
 
 export async function mount({ me, params, go, api }) {
@@ -36,7 +36,7 @@ export async function mount({ me, params, go, api }) {
   }
   async function fold(s) {
     if (busy) return; busy = true;
-    try { await api.fold(s.id); list = list.filter((x) => x.id !== s.id); busy = false; toast('접어 두었어요. 쓴 사람에게는 알리지 않아요'); paint(); }
+    try { const top = stack.querySelector('.slip.top'); if (top && !matchMedia('(prefers-reduced-motion: reduce)').matches) { top.classList.add('folding'); await sleep(320); } await api.fold(s.id); list = list.filter((x) => x.id !== s.id); busy = false; toast('접어 두었어요. 쓴 사람에게는 알리지 않아요'); paint(); }
     catch (e) { busy = false; toast(errMsg(e)); }
   }
   let sx = 0; stack.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });

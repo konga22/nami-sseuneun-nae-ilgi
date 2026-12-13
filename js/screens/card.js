@@ -2,8 +2,8 @@
 import { h, datesOf, monthNum, dayNum, DOW, DOWL, dateLabel } from '../util.js';
 import { toast, shortUrl, appBase, showLink } from '../ui.js';
 
-const W = 1080, H = 1920, INK = '#000', PENCIL = '#595959', ACC = '#FF5A1F', YEL = '#FFF200', GRAY = '#E5E5E5';
-const UI = '"Galmuri11", sans-serif', HAND = '"Gaegu", cursive';
+const W = 1080, H = 1920, INK = '#23211E', PENCIL = '#757068', ACC = '#1F4D3B', YEL = '#DDE8DF', GRAY = '#E8E2D4';
+const UI = '"Hahmlet", serif', HAND = '"Nanum Pen Script", cursive';
 const PALETTE = ['#000000', '#7F7F7F', '#ED1C24', '#FF5A1F', '#FFF200', '#8CE966', '#70D6FF', '#FFFFFF'];
 const img = (src) => new Promise((ok) => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 function wrap(c, text, maxW, maxLines) {
@@ -14,18 +14,14 @@ function wrap(c, text, maxW, maxLines) {
   if (lines.length < maxLines && cur) lines.push(cur);
   return lines;
 }
-// 마우스로 그은 선: 20px마다 꺾고, 어긋남은 고정 값이라 늘 같은 모양
-let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280 - .5) * 5;
-function wob(c, x1, y1, x2, y2, w = 5) {
-  c.strokeStyle = INK; c.lineWidth = w; c.lineCap = 'square'; c.beginPath(); c.moveTo(x1, y1);
-  const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / 20));
-  for (let i = 1; i <= n; i++) c.lineTo(x1 + (x2 - x1) * i / n + (i < n ? rnd() : 0), y1 + (y2 - y1) * i / n + (i < n ? rnd() : 0));
-  c.stroke();
+// 가는 선(문고판 괘선)
+function wob(c, x1, y1, x2, y2, w = 2) {
+  c.strokeStyle = '#D9D2C2'; c.lineWidth = Math.min(w, 3); c.lineCap = 'butt'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
 }
-function box(c, x, y, w, hh, fill, shadow = 8) {   // 검정 선 네모 + 흐림 없는 그림자
-  if (shadow) { c.fillStyle = INK; c.fillRect(x + shadow, y + shadow, w, hh); }
-  c.fillStyle = fill; c.fillRect(x, y, w, hh);
-  wob(c, x, y, x + w, y, 6); wob(c, x + w, y, x + w, y + hh, 6); wob(c, x + w, y + hh, x, y + hh, 6); wob(c, x, y + hh, x, y, 6);
+function box(c, x, y, w, hh, fill, shadow = 8) {   // 종이 한 장: 부드러운 그림자만, 테두리 없음
+  c.save();
+  if (shadow) { c.shadowColor = 'rgba(35,33,30,.28)'; c.shadowBlur = shadow * 3; c.shadowOffsetY = shadow / 2; }
+  c.fillStyle = fill; c.fillRect(x, y, w, hh); c.restore();
 }
 function cover(c, im, x, y, w, hh) {  // 사진을 칸에 꽉 채워(자르며) 그린다. 그림판 그림은 계단 그대로
   c.imageSmoothingEnabled = !(im.src || '').includes('paint-');
@@ -50,16 +46,11 @@ function imag(c, x, y) {   // [상상] 딱지
   c.fillStyle = INK; c.font = `700 22px ${UI}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('상상', 42, 19); c.restore(); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
 }
 function base(c, title, sub, file) {
-  seed = 7;
-  c.fillStyle = GRAY; c.fillRect(0, 0, W, H);
-  // 그림판 창: 제목줄 + 흰 캔버스 + 아래 팔레트 칸
-  c.fillStyle = '#fff'; c.fillRect(36, 120, W - 72, 1732);
-  box(c, 36, 120, W - 72, 1732, 'rgba(0,0,0,0)', 0);
-  c.fillStyle = INK; c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = `700 34px ${UI}`; c.fillText(`${file}.bmp - 그림판`, 60, 78);
-  [0, 1, 2].forEach((i) => { const x = W - 60 - 56 * (3 - i) - 8 * (2 - i); c.fillStyle = '#fff'; c.fillRect(x, 50, 56, 56); box(c, x, 50, 56, 56, '#fff', 0); c.fillStyle = INK; c.font = `700 30px ${UI}`; c.textAlign = 'center'; c.fillText(['_', '□', 'X'][i], x + 28, 80); });
-  PALETTE.forEach((col, i) => { c.fillStyle = col; c.fillRect(48 + i * 52, 1870, 44, 36); wob(c, 48 + i * 52, 1870, 92 + i * 52, 1870, 3); wob(c, 92 + i * 52, 1870, 92 + i * 52, 1906, 3); wob(c, 92 + i * 52, 1906, 48 + i * 52, 1906, 3); wob(c, 48 + i * 52, 1906, 48 + i * 52, 1870, 3); });
-  c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = INK; c.font = `700 52px ${UI}`; c.fillText(title, 72, 330);
-  c.textAlign = 'right'; c.font = `400 26px ${UI}`; c.fillStyle = PENCIL; c.fillText(sub, W - 72, 330); c.textAlign = 'left';
+  c.fillStyle = '#FAF8F3'; c.fillRect(0, 0, W, H);
+  c.fillStyle = ACC; c.fillRect(0, 0, W, 16);                 // 위쪽 딥 그린 띠(책등)
+  c.fillStyle = INK; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.font = `800 60px ${UI}`; c.fillText(title, 72, 260);
+  c.textAlign = 'right'; c.font = `400 28px ${UI}`; c.fillStyle = PENCIL; c.fillText(sub, W - 72, 260); c.textAlign = 'left';
+  wob(c, 72, 300, W - 72, 300, 2);
 }
 function footer(c, link) {
   c.fillStyle = INK; c.font = `700 34px ${UI}`; c.fillText('남이 쓰는 내 일기', 72, 1630);
@@ -129,7 +120,7 @@ export async function mount({ params, go, api }) {
     view, h('div', { class: 'foot' }, save, h('button', { class: 'link', text: '주소 복사 (스토리 링크 스티커용)', onclick: copy })));
   (async () => {
     try {
-      await Promise.all(['700 52px Galmuri11', '400 26px Galmuri11', '700 54px Gaegu', '400 40px Gaegu'].map((f) => document.fonts.load(f, '가나다P.S.').catch(() => {})));
+      await Promise.all(['700 52px Hahmlet', '400 26px Hahmlet', '700 54px Nanum Pen Script', '400 40px Nanum Pen Script'].map((f) => document.fonts.load(f, '가나다P.S.').catch(() => {})));
       name = await (kind === 'day' ? dayCard : slipCard)(cv.getContext('2d'), api, args);
       blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
       view.replaceChildren(cv); save.disabled = false;

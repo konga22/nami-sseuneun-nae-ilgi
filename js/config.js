@@ -8,4 +8,5 @@ export const config = {
   pinLockMin: 5,
   pencilHour: 21,         // 저녁 몇 시부터 [연필로 한 줄 남기기]가 뜨나(첫 값)
 };
-try { const m = await import('./config.local.js'); Object.assign(config, m.default || {}); } catch { /* 없으면 기본값 */ }
+// 이 기기에서만 쓰는 덮어쓰기(저장소에 안 올림). 배포본에는 없어서 localhost일 때만 찾는다(없는 파일을 찾으면 콘솔에 오류가 뜬다)
+if (['localhost', '127.0.0.1'].includes(location.hostname)) { try { const m = await import('./config.local.js'); Object.assign(config, m.default || {}); } catch { /* 없으면 기본값 */ } }

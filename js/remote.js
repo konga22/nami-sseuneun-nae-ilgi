@@ -1,5 +1,5 @@
 // 서버(Supabase) 쪽. 라이브러리 없이 fetch로 함수(RPC)만 부른다. 공개(publishable) 키만 쓰고 비밀 키는 쓰지 않는다.
-// 표는 직접 읽고 쓸 수 없고(행 보안으로 막힘), supabase/migrations/20261213200000_ilgi_init.sql 의 ilgi_* 함수만 부른다.
+// 표는 직접 읽고 쓸 수 없고(행 보안으로 막힘), supabase/migrations/20261213210000_ilgi_init.sql 의 ilgi_* 함수만 부른다.
 // local.js 와 같은 이름·모양의 함수를 낸다.
 import { prepare } from './photos.js';
 

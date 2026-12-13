@@ -36,10 +36,11 @@ export async function mount({ me, params, q, go, api }) {
   });
   const months = () => pick('어느 달을 펼칠까요?', Array.from({ length: 6 }, (_, i) => { const m = addMonths(ym(T), -i); return { label: `${+m.slice(5)}월`, sub: i ? '' : '이번 달', value: m }; })).then((m) => { if (m) go(`/book/${bookId}/${ownerId}/${dow}${m === ym(T) ? '' : `?m=${m}`}`); });
 
+  const barTitle = () => `${ownerName()}의 ${monthNum(month + '-01')}월 · ${DOW[dow]}요일`;
   function paintBar() {
     barEl.replaceChildren(
       h('div', { class: 'bar__side' }, h('button', { text: book.name, onclick: menu, style: { maxWidth: '84px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } })),
-      h('button', { class: 'bar__title', 'aria-expanded': peopleOpen, onclick: () => { peopleOpen = !peopleOpen; paintPeople(); }, text: `${ownerName()}의 ${monthNum(month + '-01')}월 · ${DOW[dow]}요일` }),
+      h('button', { class: 'bar__title', 'aria-expanded': peopleOpen, onclick: () => { peopleOpen = !peopleOpen; paintPeople(); }, style: barTitle().length > 12 ? { fontSize: '16px' } : null, text: barTitle() }),
       h('div', { class: 'bar__side bar__side--r' }, h('button', { text: '달', 'aria-label': '다른 달 펼치기', onclick: months }), h('button', { text: '카드', 'aria-label': '9:16 카드 만들기', onclick: () => go(`/card/day/${bookId}.${ownerId}.${dow}.${month}`) })));
   }
   function paintPeople() {

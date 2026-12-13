@@ -1,0 +1,132 @@
+// 요일 면: 한 면 = 그달의 한 요일, 칸 = 1~5주차. 이 앱의 중심 화면.
+import { h, put, iga, DOW, today, datesOf, monthNum, dayNum, dowOf, ym, addMonths, reduced, sleep } from '../util.js';
+import { config } from '../config.js';
+import { sheet, pick, toast, share, joinLink, errMsg } from '../ui.js';
+
+const seenKey = (id) => `ilgi:seen:${id}`;
+
+export async function mount({ me, params, q, go, api }) {
+  const [bookId, ownerId] = params; let dow = +params[2]; const month = q.get('m') || ym(today());
+  let book = await api.getBook(bookId), data = await api.getPage(bookId, ownerId, month), last = '', peopleOpen = false;
+  const ownerName = () => book.members.find((m) => m.id === ownerId)?.name || '';
+  const mine = ownerId === me.id, T = today(), nowMonth = month === ym(T);
+  const pasted = sessionStorage.getItem('ilgi:pasted'); sessionStorage.removeItem('ilgi:pasted');
+  let pastedPending = pasted;
+
+  const barEl = h('div', { class: 'bar' }), people = h('div', { class: 'people' }), days = h('div', { class: 'days', role: 'tablist' });
+  const page = h('div', { class: 'page' }), banner = h('div'), foot = h('div', { class: 'foot' });
+  const root = h('div', { style: { display: 'contents' } }, barEl, people, banner, days, page, foot);
+
+  const pencilSheet = (date) => sheet((b, close) => {
+    const cur = data.pencils.find((p) => p.date === date);
+    const inp = h('input', { type: 'text', maxlength: '40', placeholder: '오늘은 이랬다', value: cur?.text || '', style: { fontFamily: 'var(--f-hand)', fontSize: '24px', width: '100%' } });
+    const ok = h('button', { class: 'big', text: '남기기', onclick: async () => { if (!inp.value.trim()) return inp.focus(); try { await api.pencil(bookId, date, inp.value); close(true); } catch (e) { toast(errMsg(e)); } } });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok.click(); });
+    b.append(h('h2', { text: `${monthNum(date)}월 ${dayNum(date)}일, 연필로 한 줄` }), h('p', { text: '아무도 안 써 준 날은 내가 남겨요. 40자까지.' }), h('div', { class: 'field' }, inp), ok);
+  }).then(async (v) => { if (v) { await refresh(true); toast('연필로 남겼어요'); } });
+
+  const menu = () => sheet((b, close) => {
+    const isAnon = book.anonDay;
+    b.append(h('h2', { text: book.name }), h('p', { text: `${book.members.map((m) => m.name).join(', ')}${book.anon ? ' · 익명 다이어리' : ''}` }),
+      h('div', { class: 'opts' },
+        h('button', { class: 'opt', text: '초대 링크 보내기', onclick: async () => { close(); await share(`"${book.name}" 다이어리에 들어와서 내 일기를 써 줘!`, joinLink(book.code, me.id, T)); } }),
+        h('button', { class: 'opt', onclick: async () => { try { book = await api.newCode(bookId); close(); toast('링크를 새로 만들었어요. 전 링크는 닫혔어요'); } catch (e) { toast(errMsg(e)); } } }, '링크 새로 만들기', h('small', { text: '퍼진 링크를 막아요' })),
+        h('button', { class: 'opt', disabled: isAnon || book.anon, onclick: async () => { try { book = await api.anonDay(bookId); close(); await refresh(true); toast('오늘 하루, 써 준 글은 이름 없이 붙어요'); } catch (e) { toast(errMsg(e)); } } }, isAnon ? '오늘은 익명 데이예요' : '오늘 하루 익명 데이 켜기', h('small', { text: book.anon ? '이 다이어리는 늘 익명' : '일주일에 한 번' })),
+        h('button', { class: 'opt', text: '책장으로', onclick: () => { close(); go('/'); } })));
+  });
+  const months = () => pick('어느 달을 펼칠까요?', Array.from({ length: 6 }, (_, i) => { const m = addMonths(ym(T), -i); return { label: `${+m.slice(5)}월`, sub: i ? '' : '이번 달', value: m }; })).then((m) => { if (m) go(`/book/${bookId}/${ownerId}/${dow}${m === ym(T) ? '' : `?m=${m}`}`); });
+
+  function paintBar() {
+    barEl.replaceChildren(
+      h('div', { class: 'bar__side' }, h('button', { text: book.name, onclick: menu, style: { maxWidth: '84px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } })),
+      h('button', { class: 'bar__title', 'aria-expanded': peopleOpen, onclick: () => { peopleOpen = !peopleOpen; paintPeople(); }, text: `${ownerName()}의 ${monthNum(month + '-01')}월 · ${DOW[dow]}요일` }),
+      h('div', { class: 'bar__side bar__side--r' }, h('button', { text: '달', 'aria-label': '다른 달 펼치기', onclick: months }), h('button', { text: '카드', 'aria-label': '9:16 카드 만들기', onclick: () => go(`/card/day/${bookId}.${ownerId}.${dow}.${month}`) })));
+  }
+  function paintPeople() {
+    people.style.display = peopleOpen ? '' : 'none';
+    people.replaceChildren(...book.members.map((m) => h('button', { class: 'who', 'aria-current': m.id === ownerId, onclick: () => go(`/book/${bookId}/${m.id}/${dow}${month === ym(T) ? '' : `?m=${month}`}`) }, m.id === me.id ? `${m.name} (나)` : m.name, m.id === me.id && book.pending ? h('i', { 'aria-label': '책갈피 있음' }) : null)));
+    paintBar();
+  }
+  function paintDays() {
+    days.replaceChildren(...DOW.map((d, i) => h('button', { class: `day${i === dowOf(T) && nowMonth ? ' today' : ''}`, role: 'tab', 'aria-selected': i === dow, text: d, onclick: () => turn(i) })));
+  }
+  function turn(i) {
+    if (i === dow || i < 0 || i > 6) return;
+    const dir = i > dow ? 'turn-l' : 'turn-r'; dow = i;
+    history.replaceState(null, '', `#/book/${bookId}/${ownerId}/${dow}${month === ym(T) ? '' : `?m=${month}`}`);
+    paintBar(); paintDays(); paintPage(); page.classList.remove('turn-l', 'turn-r'); void page.offsetWidth; if (!reduced()) page.classList.add(dir); paintFoot();
+  }
+  // 칸 하나
+  function cell(date, i) {
+    if (!date) return h('div', { class: 'cell cell--none' });
+    const slips = data.slips.filter((s) => s.date === date), s = slips[0], pen = data.pencils.find((p) => p.date === date), future = date > T, isToday = date === T;
+    const tag = h('span', { class: 'tag' }, `${monthNum(date)}.${dayNum(date)}`, h('b', { text: DOW[dow] }));
+    const c = h('button', { class: `cell${future ? ' cell--future' : ''}${s?.locked ? ' lock' : ''}${s && s.id === pastedPending ? ' pasting' : ''}`, 'aria-label': `${monthNum(date)}월 ${dayNum(date)}일` });
+    c.append(tag);
+    if (s) {
+      const body = h('div', { class: 'cell__body' });
+      const txt = h('div', { class: 'cell__txt' });
+      if (s.locked) { txt.append(h('div', { class: 'fakeln', style: { width: '92%' } }), h('div', { class: 'fakeln', style: { width: `${Math.min(80, 30 + s.fakeLen)}%` } })); }
+      else put(txt, h('div', { class: 'ink', text: s.text || '(사진만 붙었어요)' }), h('div', { class: 'by', text: `— ${s.authorName}` }), s.ps ? h('div', { class: 'ps', text: s.ps }) : null);
+      body.append(txt);
+      if (s.hasPhoto) body.append(h('div', { class: 'photo', style: { '--tilt': `${((i * 7) % 5) - 2}deg` } }, h('img', { src: s.thumb, alt: '', loading: 'lazy' })));
+      c.append(body);
+      if (pen && !s.locked) c.append(h('div', { class: 'pen', text: pen.text, style: { marginTop: '2px' } }));
+      if (s.locked) c.append(h('span', { class: 'secret-mark', text: '비밀!' }));
+      else if (s.secret) tag.append(h('span', { class: 'secret-note', text: `${s.secretToName}에게만` }));
+      if (slips.length > 1) c.append(h('span', { class: 'more', text: `+${slips.length - 1}` }));
+      if (s.id === pastedPending) c.append(h('i', { class: 'tape' }));
+      c.onclick = async () => {
+        if (s.locked) return;
+        if (slips.length === 1) return go(`/slip/${s.id}`);
+        const id = await pick(`${monthNum(date)}월 ${dayNum(date)}일의 글`, slips.map((x) => ({ label: `${x.authorName}${x.locked ? ' (비밀)' : ''}`, sub: x.locked ? '' : (x.text || '').slice(0, 14), value: x.id })));
+        if (id) go(`/slip/${id}`);
+      };
+    } else if (pen) {
+      c.append(h('div', { class: 'cell__body' }, h('div', { class: 'cell__txt' }, h('div', { class: 'pen', text: pen.text }))));
+      c.onclick = () => (mine ? pencilSheet(date) : go(`/write/${bookId}/${ownerId}/${date}`));
+    } else if (!future) {
+      if (isToday) tag.after(h('span', { class: 'cell__now', text: '오늘' }));
+      c.onclick = () => (mine ? pencilSheet(date) : go(`/write/${bookId}/${ownerId}/${date}`));
+    } else c.disabled = true;
+    return c;
+  }
+  function paintPage() { const ds = datesOf(month, dow); page.replaceChildren(...Array.from({ length: 5 }, (_, i) => cell(ds[i], i))); }
+  // 추신이 달린, 내가 쓴 글(아직 안 본 것)
+  const ackSlip = () => (!mine ? data.slips.find((s) => s.mine && s.ps && !localStorage.getItem(seenKey(s.id))) : null);
+  const mySay = () => share('오늘 내 일기 2줄만 써 줘! 나도 네 일기에 추신 달아 줄게.', joinLink(book.code, me.id, T));
+  function paintFoot() {
+    const a = ackSlip(), hour = new Date().getHours();
+    banner.replaceChildren();
+    if (a) banner.append(h('div', { class: 'banner' }, h('b', { text: `${ownerName()}${iga(ownerName())} 추신을 달았어요` }), ` — "${a.ps}"`));
+    let btn;
+    if (a) btn = h('button', { class: 'big', text: '그럼 내 일기도 써 줄래?', onclick: async () => { await mySay(); localStorage.setItem(seenKey(a.id), '1'); paintFoot(); } });
+    else if (mine && book.pending) btn = h('button', { class: 'big', text: `책갈피 ${book.pending}장 읽기`, onclick: () => go(`/marks/${bookId}`) });
+    else if (mine && hour >= config.pencilHour && !data.slips.some((s) => s.date === T) && !data.pencils.some((p) => p.date === T)) btn = h('button', { class: 'big', text: '연필로 한 줄 남기기', onclick: () => pencilSheet(T) });
+    else if (mine) btn = h('button', { class: 'big', text: '오늘 일기 부탁하기', onclick: mySay });
+    else btn = h('button', { class: 'big', text: `${ownerName()} 오늘 일기 써 주기`, onclick: () => go(`/write/${bookId}/${ownerId}/${T}`) });
+    foot.replaceChildren(btn);
+  }
+  async function refresh(force) {
+    const [b, v] = await Promise.all([api.getBook(bookId), api.pageVersion ? api.pageVersion(bookId, ownerId, month) : null]);
+    const k = JSON.stringify([b, v]);
+    if (!force && k === last) return;
+    const d = await api.getPage(bookId, ownerId, month);
+    last = k; book = b; data = d; paintBar(); paintPage(); paintFoot(); paintPeople();
+  }
+
+  paintDays(); paintPeople(); paintPage(); paintFoot(); Promise.all([Promise.resolve(book), api.pageVersion ? api.pageVersion(bookId, ownerId, month) : null]).then((x) => { last = JSON.stringify(x); }).catch(() => {});
+  // 옆으로 밀면 책장 넘김
+  let sx = 0, sy = 0;
+  page.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  page.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 60 && Math.abs(dy) < 40) turn(dow + (dx < 0 ? 1 : -1)); }, { passive: true });
+  return {
+    el: root, poll: () => refresh(false),
+    async after() {
+      if (!pastedPending) return;
+      const screen = document.getElementById('screen'), phone = document.getElementById('phone');
+      if (!reduced()) { phone.classList.add('locked'); screen.classList.add('nudge'); navigator.vibrate?.(15); await sleep(480); phone.classList.remove('locked'); screen.classList.remove('nudge'); }
+      pastedPending = null; paintPage();
+    },
+  };
+}

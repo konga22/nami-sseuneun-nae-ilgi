@@ -1,0 +1,106 @@
+// 화면 공통: 알림, 시트, 공유, 이름·비번 입력.
+import { h, put, $, rid, sleep, reduced } from './util.js';
+import { config } from './config.js';
+import { api, flags } from './api.js';
+
+const layer = () => $('#layer');
+let toastT;
+export function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+export const errMsg = (e) => (e && e.code ? e.message : '잠깐 문제가 생겼어요. 다시 해 주세요.');
+
+// 앱 주소(공유 링크 앞부분). 시연 모드는 ?demo=1 을 붙여 같은 시연 데이터로 열리게 한다.
+export function appBase() {
+  const base = config.APP_URL ? config.APP_URL.replace(/\/$/, '') + '/' : location.origin + location.pathname.replace(/index\.html$/, '');
+  return base + (flags.demo ? '?demo=1' : flags.local ? '?local=1' : '');
+}
+export const joinLink = (code, ownerId, date) => `${appBase()}#/join/${code}?to=${ownerId || ''}&d=${date || ''}`;
+export const shortUrl = () => (config.APP_LABEL || location.host + location.pathname).replace(/\/$/, '');
+
+// 공유 시트(카톡) → 안 되면 링크 복사
+export async function share(text, url) {
+  try {
+    if (navigator.share) { await navigator.share({ text, url }); return true; }
+  } catch (e) { if (e && e.name === 'AbortError') return false; }
+  try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('링크를 복사했어요. 카톡에 붙여 넣어 주세요'); }
+  catch { await showLink(url); }
+  return true;
+}
+
+// 복사가 막힌 브라우저에서 링크를 보여 주고 직접 복사하게 한다
+export function showLink(url) {
+  return sheet((b, close) => {
+    const inp = h('input', { type: 'text', value: url, readonly: true, 'aria-label': '링크', style: { width: '100%', fontSize: '14px' } });
+    put(b, h('h2', { text: '이 링크를 보내 주세요' }), h('div', { class: 'field' }, inp), h('button', { class: 'big', text: '닫기', onclick: () => close(true) }));
+    setTimeout(() => inp.select(), 280);
+  });
+}
+
+export function closeLayer() { layer().replaceChildren(); }
+// 아래에서 올라오는 시트. 닫으면 Promise가 값으로 풀린다.
+export function sheet(build) {
+  return new Promise((done) => {
+    const close = (v) => { layer().replaceChildren(); done(v); };
+    const body = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true' });
+    build(body, close);
+    layer().replaceChildren(h('div', { class: 'scrim', onclick: () => close(null) }), body);
+    const f = body.querySelector('input,textarea'); if (f) setTimeout(() => f.focus(), 250);
+  });
+}
+export function pick(title, items, note) {
+  return sheet((b, close) => {
+    put(b, h('h2', { text: title }), note ? h('p', { text: note }) : null, h('div', { class: 'opts' }, items.map((it) => h('button', { class: 'opt', onclick: () => close(it.value) }, it.label, it.sub ? h('small', { text: it.sub }) : null))));
+  });
+}
+
+// 이름 → 숫자 4자리. mode: 'signup'(새로 정하기) | 'login'(전에 쓰던 이름으로). 결과: 사용자 또는 null(닫음)
+export function askIdentity(mode = 'signup') {
+  return new Promise((done) => {
+    const root = h('div', { class: 'full' }); layer().replaceChildren(root);
+    const finish = (u) => { layer().replaceChildren(); done(u); };
+    let nm = '';
+    const nameStep = () => {
+      const inp = h('input', { type: 'text', maxlength: '8', placeholder: '이름', autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'next' });
+      const hint = h('div', { class: 'hint' }), next = h('button', { class: 'big', disabled: true, text: '다음' });
+      let tk = 0;
+      inp.addEventListener('input', async () => {
+        nm = inp.value.trim(); const my = ++tk; next.disabled = !nm; hint.className = 'hint';
+        if (!nm) { hint.textContent = ''; return; }
+        if (mode === 'signup') {
+          hint.textContent = '';
+          try { const ok = await api.nameFree(nm); if (my !== tk) return; if (!ok) { hint.textContent = '이미 있는 이름이에요'; hint.className = 'hint bad'; next.disabled = true; } else hint.textContent = '쓸 수 있는 이름이에요'; } catch { /* 확인은 다음 단계에서 다시 한다 */ }
+        }
+      });
+      const go = () => { if (!next.disabled) pinStep(); };
+      next.onclick = go; inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+      root.replaceChildren(
+        h('div', { class: 'bar' }, h('button', { class: 'bar__side', text: '닫기', onclick: () => finish(null) }), h('div'), h('div', { class: 'bar__side' })),
+        h('div', { class: 'center' }, h('div', { class: 'lead' }, h('h1', { class: 'h1', text: mode === 'signup' ? '다이어리에 적힐 이름' : '전에 쓰던 이름' }), h('p', { text: mode === 'signup' ? '친구들이 보게 될 이름이에요. 8자까지.' : '처음에 정한 이름을 적어 주세요.' })), h('div', { class: 'field' }, inp), hint),
+        h('div', { class: 'foot' }, next));
+      setTimeout(() => inp.focus(), 100);
+    };
+    const pinStep = () => {
+      let pin = '', busy = false;
+      const dots = h('div', { class: 'dots' }, [0, 1, 2, 3].map(() => h('i'))), hint = h('div', { class: 'hint', style: { textAlign: 'center' } });
+      const paint = () => [...dots.children].forEach((d, i) => d.classList.toggle('on', i < pin.length));
+      const press = async (k) => {
+        if (busy) return;
+        if (k === '←') pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
+        paint(); hint.textContent = ''; hint.className = 'hint';
+        if (pin.length < 4) return;
+        busy = true;
+        try { const u = mode === 'signup' ? await api.signup(nm, pin) : await api.login(nm, pin); finish(u); }
+        catch (e) {
+          hint.textContent = errMsg(e); hint.className = 'hint bad'; pin = ''; busy = false; paint();
+          if (e.code === 'taken' || e.code === 'name') return nameStep();
+          dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+        }
+      };
+      const pad = h('div', { class: 'pad' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '←'].map((k) => h('button', { 'aria-label': k === '←' ? '지우기' : k || null, text: k, onclick: () => k && press(k) })));
+      root.replaceChildren(
+        h('div', { class: 'bar' }, h('button', { class: 'bar__side', text: '이름 바꾸기', onclick: nameStep }), h('div'), h('div', { class: 'bar__side' })),
+        h('div', { class: 'center' }, h('div', { class: 'lead' }, h('h1', { class: 'h1', text: mode === 'signup' ? `${nm}, 숫자 4자리를 정해요` : `${nm}, 숫자 4자리` }), h('p', { text: mode === 'signup' ? '다시 들어올 때 이름과 함께 써요.' : '5번 틀리면 5분 동안 막혀요.' })), dots, hint), pad);
+    };
+    nameStep();
+  });
+}
+export { sleep, reduced, rid };

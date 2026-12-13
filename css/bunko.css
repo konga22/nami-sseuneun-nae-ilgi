@@ -158,3 +158,35 @@ img[src*="paint-"] { image-rendering: auto; }
 /* 접어 버리기: 쪽지가 반으로 접히며 아래로 치워진다 */
 .slip.folding { transform-origin: 50% 40%; animation: fold-away .32s cubic-bezier(.4, 0, .6, 1) forwards; }
 @keyframes fold-away { 0% { transform: none; opacity: 1; } 45% { transform: perspective(600px) rotateX(70deg) scaleY(.8); opacity: 1; } 100% { transform: perspective(600px) rotateX(85deg) translateY(160px) scale(.6); opacity: 0; } }
+
+/* ===== 책장: 책등이 꽂힌 모습 ===== */
+.shelf { --rowh: 238px; display: grid; grid-template-columns: repeat(auto-fill, 54px); grid-auto-rows: var(--rowh); gap: 0 7px; justify-content: center; align-items: end; padding: var(--s4) var(--edge) var(--s4); counter-reset: vol; }
+.book { counter-increment: vol; width: 54px; max-width: none; aspect-ratio: auto; height: 212px; align-self: end; margin-bottom: 2px; justify-self: center; border-radius: 3px 3px 1px 1px !important; box-shadow: 1px 0 0 rgba(0, 0, 0, .25), 3px 3px 6px rgba(35, 33, 30, .25); transform-origin: 50% 100%; transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+.book:nth-child(6n+2) { height: 196px; } .book:nth-child(6n+3) { height: 224px; width: 60px; } .book:nth-child(6n+4) { height: 204px; } .book:nth-child(6n+5) { height: 188px; width: 48px; } .book:nth-child(6n) { height: 218px; }
+.book:hover, .book:focus-visible { transform: translateY(-8px); }
+.book:active { transform: translateY(-4px) scale(.98); }
+.book::before { content: ''; position: absolute; left: 0; right: 0; top: 18px; width: auto; height: 3px; background: rgba(243, 238, 224, .55); box-shadow: 0 6px 0 rgba(243, 238, 224, .3); }
+.book::after { content: '제' counter(vol) '권' !important; position: absolute; left: 0; right: 0; bottom: 10px; top: auto; width: auto; background: none; text-align: center; font-family: var(--f-serif); font-size: 11px; color: rgba(243, 238, 224, .8); }
+.book__label { left: 0; right: 0; top: 36px; bottom: 56px; padding: 0; background: none; box-shadow: none; color: #F3EEE0; writing-mode: vertical-rl; text-orientation: upright; display: flex; align-items: flex-start; justify-content: center; font-size: 15px; font-weight: 700; letter-spacing: .06em; overflow: hidden; line-height: 1.15; }
+.book__meta { left: 0; right: 0; bottom: 28px; font-size: 10px; line-height: 1.2; opacity: .85; text-shadow: none; }
+.ribbon { right: 9px; top: -9px; height: 38px; min-width: 14px; padding-top: 4px; font-size: 11px; }
+.slot { width: 54px; max-width: none; aspect-ratio: auto; height: 188px; align-self: end; margin-bottom: 2px; padding: 0 2px; font-size: 11px; line-height: 1.25; text-align: center; background: none; }
+.slot b { font-size: 24px; }
+.book:nth-child(3n+1):not(:nth-child(6n+1)) { }
+.shelf { padding-top: 0; }
+.book__label { text-orientation: mixed; white-space: nowrap; flex-direction: row; text-overflow: ellipsis; }
+.book__label { letter-spacing: 0; font-size: 14px; line-height: 1; gap: 0; }
+.slot { font-size: 10px; word-break: keep-all; padding: 0; }
+
+.book__label { display: block; text-align: start; padding: 0 calc(50% - .6em) 0 0; }
+/* 판권·정가: 표지와 면 아래 */
+.cover-mini::after { content: '정가 0원' !important; position: absolute; left: 0; right: 0; bottom: 10px; top: auto; width: auto; height: auto; background: none; text-align: center; font-family: var(--f-serif); font-size: 10px; letter-spacing: .08em; color: rgba(243, 238, 224, .85); border-top: 1px solid rgba(243, 238, 224, .35) !important; padding-top: 6px; margin: 0 14px; }
+.cover-mini::before { content: '교환일기문고'; position: absolute; left: 0; right: 0; top: 10px; width: auto; height: auto; background: none; text-align: center; font-family: var(--f-serif); font-size: 9px; letter-spacing: .12em; color: rgba(243, 238, 224, .7); }
+.cover-mini--big::after { font-size: 12px; bottom: 16px; }
+.cover-mini--big::before { font-size: 11px; top: 14px; }
+.colophon { flex: 0 0 auto; padding: 6px var(--edge) 2px; text-align: center; font-family: var(--f-serif); font-size: 10.5px; letter-spacing: .06em; color: var(--pencil); border-top: 1px solid var(--line); margin: 0 var(--edge); padding-left: 0; padding-right: 0; }
+/* 쪽지 넘김: 면이 가장자리를 축으로 살짝 넘어오며 그림자가 지나간다 */
+.page { transform-origin: 0 50%; }
+.page.turn-l { animation: leafL .34s cubic-bezier(.2, .8, .2, 1); } .page.turn-r { animation: leafR .34s cubic-bezier(.2, .8, .2, 1); }
+@keyframes leafL { from { transform: perspective(900px) rotateY(-22deg) translateX(28px); transform-origin: 0 50%; opacity: .25; filter: brightness(.94); } }
+@keyframes leafR { from { transform: perspective(900px) rotateY(22deg) translateX(-28px); transform-origin: 100% 50%; opacity: .25; filter: brightness(.94); } }

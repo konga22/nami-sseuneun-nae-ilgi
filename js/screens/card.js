@@ -47,12 +47,15 @@ function imag(c, x, y) {   // [상상] 딱지
 }
 function base(c, title, sub, file) {
   c.fillStyle = '#FAF8F3'; c.fillRect(0, 0, W, H);
-  c.fillStyle = ACC; c.fillRect(0, 0, W, 16);                 // 위쪽 딥 그린 띠(책등)
+  c.fillStyle = ACC; c.fillRect(0, 0, W, 64);                 // 위쪽 딥 그린 띠(책등)
+  c.fillStyle = '#F3EEE0'; c.font = `500 24px ${UI}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('교 환 일 기 문 고', W / 2, 33); c.textBaseline = 'alphabetic';
   c.fillStyle = INK; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.font = `800 60px ${UI}`; c.fillText(title, 72, 260);
   c.textAlign = 'right'; c.font = `400 28px ${UI}`; c.fillStyle = PENCIL; c.fillText(sub, W - 72, 260); c.textAlign = 'left';
   wob(c, 72, 300, W - 72, 300, 2);
 }
 function footer(c, link) {
+  c.fillStyle = PENCIL; c.font = `400 22px ${UI}`; c.textAlign = 'center'; c.fillText(`정가 0원 · 제1쇄 ${new Date().toISOString().slice(0, 10).replace(/-/g, '.')} · 발행 친구들`, W / 2, 1830); c.textAlign = 'left';
+  c.fillStyle = '#D9D2C2'; c.fillRect(72, 1790, W - 144, 2);
   c.fillStyle = INK; c.font = `700 34px ${UI}`; c.fillText('남이 쓰는 내 일기', 72, 1630);
   c.fillStyle = PENCIL; c.font = `400 26px ${UI}`; c.fillText(shortUrl(), 72, 1672);
   try {

@@ -22,7 +22,8 @@ export async function mount({ me, params, q, go, api }) {
 
   const barEl = h('div', { class: 'bar' }), people = h('div', { class: 'people' }), days = h('div', { class: 'days', role: 'tablist' });
   const page = h('div', { class: 'page' }), banner = h('div'), foot = h('div', { class: 'foot' });
-  const root = h('div', { style: { display: 'contents' } }, barEl, people, banner, days, page, foot);
+  const colophon = h('div', { class: 'colophon' });
+  const root = h('div', { style: { display: 'contents' } }, barEl, people, banner, days, page, colophon, foot);
 
   const pencilSheet = (date) => sheet((b, close) => {
     const cur = data.pencils.find((p) => p.date === date);
@@ -109,6 +110,8 @@ export async function mount({ me, params, q, go, api }) {
     const cells = Array.from({ length: first < 0 ? 5 : first }, (_, i) => cell(ds[i], i));
     if (first >= 0) cells.push(h('div', { class: 'fold', style: { gridRow: `span ${5 - first}` }, text: `${monthNum(ds[first])}월 ${dayNum(ds[first])}일에 열려요` }));
     page.replaceChildren(...cells);
+    const filled = data.slips.filter((s) => dowOf(s.date) === dow).length + data.pencils.filter((p) => dowOf(p.date) === dow).length;
+    colophon.textContent = `${ownerName()}의 ${DOW[dow]}요일 · ${monthNum(month + '-01')}월호 · ${filled}칸 인쇄 · 교환일기문고`;
   }
   // 추신이 달린, 내가 쓴 글(아직 안 본 것)
   const ackSlip = () => (!mine ? data.slips.find((s) => s.mine && s.ps && !localStorage.getItem(seenKey(s.id))) : null);

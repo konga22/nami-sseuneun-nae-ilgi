@@ -11,7 +11,7 @@ export async function mount({ params, go, api }) {
   const foot = h('div', { class: 'foot' }, close, h('button', { class: 'link', text: '그만 보기', onclick: () => go(`/slip/${id}`, true) }));
   stage.append(
     h('div', { class: 'by', text: '광고' }),
-    h('div', { class: 'ad__box' }, h('div', { class: 'ad__logo', text: '얍' }), h('div', { class: 'ad__line', text: '우리 동네 추억 썰을 지도에 꽂아요' }), h('div', { class: 'ad__url', text: '얍.kro.kr' })),
+    h('div', { class: 'ad__box' }, h('img', { class: 'ad__map', src: 'assets/img/paint-yap-ad.png', alt: '', onerror() { this.remove(); } }), h('div', { class: 'ad__head' }, h('div', { class: 'ad__logo', text: '얍' }), h('div', { class: 'ad__line', text: '우리 동네 추억 썰을 지도에 꽂아요' })), h('div', { class: 'ad__url', text: '얍.kro.kr' })),
     sec);
   t = setInterval(() => {
     if (--n > 0) { sec.textContent = `${n}초 뒤에 닫을 수 있어요`; close.textContent = `${n}초 기다리는 중`; return; }

@@ -11,7 +11,7 @@ export async function mount({ go, api, offline }) {
   const el = h('div', { style: { display: 'contents' } },
     h('div', { class: 'center' },
       h('div', { class: 'hero-wrap' },
-        h('img', { class: 'hero', src: 'assets/img/hero-diary.jpg', alt: '', onerror() { this.replaceWith(h('div', { class: 'cover-mini', 'aria-hidden': 'true' }, h('i'), h('span', { text: '남이 쓰는 내 일기' }))); } })),
+        h('img', { class: 'hero', src: 'assets/img/paint-hero.png', alt: '', onerror() { this.replaceWith(h('div', { class: 'cover-mini', 'aria-hidden': 'true' }, h('i'), h('span', { text: '남이 쓰는 내 일기' }))); } })),
       h('div', { class: 'lead lead--end' },
         h('h1', { class: 'h1', text: '남이 쓰는 내 일기' }),
         h('p', { text: '내 하루를 친구가 대신 써 줘요.' }),

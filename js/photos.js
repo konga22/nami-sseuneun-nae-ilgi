@@ -4,14 +4,8 @@ const SCENES = [
   ['#E9D3C0', '#7C9A6B', '#D96B4F'], ['#C6DCD0', '#4F6F73', '#F4E3B1'], ['#EAD9B8', '#9C7B5C', '#FFFFFF'],
 ];
 const svgUrl = (s) => 'data:image/svg+xml;utf8,' + encodeURIComponent(s);
-// 시연 사진: 하늘, 언덕, 해(또는 컵) — 실제 사진처럼 4:5
-export function fakePhoto(i) {
-  const [sky, hill, sun] = SCENES[i % SCENES.length], k = i % 3;
-  const body = k === 0 ? `<circle cx="150" cy="120" r="46" fill="${sun}"/><path d="M0 330 Q120 230 240 300 T400 270 V500 H0Z" fill="${hill}"/>`
-    : k === 1 ? `<rect x="90" y="190" width="220" height="190" rx="14" fill="${hill}"/><rect x="120" y="230" width="60" height="60" fill="${sun}"/><rect x="220" y="230" width="60" height="60" fill="${sun}"/><rect x="0" y="380" width="400" height="120" fill="#6d5a4a" opacity=".55"/>`
-    : `<ellipse cx="200" cy="360" rx="140" ry="36" fill="${hill}"/><path d="M130 220 h140 l-14 120 h-112z" fill="${sun}"/><path d="M270 240 q44 0 44 38 t-48 40" fill="none" stroke="${sun}" stroke-width="12"/>`;
-  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500"><rect width="400" height="500" fill="${sky}"/>${body}</svg>`);
-}
+// 시연 사진: 그림판으로 그린 그림 8장(assets/img/paint-demo-01~08.png)
+export function fakePhoto(i) { return `assets/img/paint-demo-0${(i % 8) + 1}.png`; }
 export function fakeBlur(i) {
   const [sky, hill, sun] = SCENES[i % SCENES.length];
   return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="50" viewBox="0 0 40 50" preserveAspectRatio="none"><rect width="40" height="50" fill="${sky}"/><circle cx="14" cy="14" r="9" fill="${sun}"/><rect y="30" width="40" height="20" fill="${hill}"/></svg>`);

@@ -2,7 +2,9 @@
 import { h, datesOf, monthNum, dayNum, DOW, DOWL, dateLabel } from '../util.js';
 import { toast, shortUrl, appBase, showLink } from '../ui.js';
 
-const W = 1080, H = 1920, PAPER = '#F6F2EA', INK = '#2B2622', PENCIL = '#746B63', ACC = '#E45735';
+const W = 1080, H = 1920, INK = '#000', PENCIL = '#595959', ACC = '#FF5A1F', YEL = '#FFF200', GRAY = '#E5E5E5';
+const UI = '"Galmuri11", sans-serif', HAND = '"Gaegu", cursive';
+const PALETTE = ['#000000', '#7F7F7F', '#ED1C24', '#FF5A1F', '#FFF200', '#8CE966', '#70D6FF', '#FFFFFF'];
 const img = (src) => new Promise((ok) => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 function wrap(c, text, maxW, maxLines) {
   const lines = []; let cur = '';
@@ -12,39 +14,56 @@ function wrap(c, text, maxW, maxLines) {
   if (lines.length < maxLines && cur) lines.push(cur);
   return lines;
 }
-function cover(c, im, x, y, w, hh) {  // 사진을 칸에 꽉 채워(자르며) 그린다
+// 마우스로 그은 선: 20px마다 꺾고, 어긋남은 고정 값이라 늘 같은 모양
+let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280 - .5) * 5;
+function wob(c, x1, y1, x2, y2, w = 5) {
+  c.strokeStyle = INK; c.lineWidth = w; c.lineCap = 'square'; c.beginPath(); c.moveTo(x1, y1);
+  const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / 20));
+  for (let i = 1; i <= n; i++) c.lineTo(x1 + (x2 - x1) * i / n + (i < n ? rnd() : 0), y1 + (y2 - y1) * i / n + (i < n ? rnd() : 0));
+  c.stroke();
+}
+function box(c, x, y, w, hh, fill, shadow = 8) {   // 검정 선 네모 + 흐림 없는 그림자
+  if (shadow) { c.fillStyle = INK; c.fillRect(x + shadow, y + shadow, w, hh); }
+  c.fillStyle = fill; c.fillRect(x, y, w, hh);
+  wob(c, x, y, x + w, y, 6); wob(c, x + w, y, x + w, y + hh, 6); wob(c, x + w, y + hh, x, y + hh, 6); wob(c, x, y + hh, x, y, 6);
+}
+function cover(c, im, x, y, w, hh) {  // 사진을 칸에 꽉 채워(자르며) 그린다. 그림판 그림은 계단 그대로
+  c.imageSmoothingEnabled = !(im.src || '').includes('paint-');
   const r = Math.max(w / im.width, hh / im.height), sw = w / r, sh = hh / r;
   c.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, hh);
 }
 function polaroid(c, im, x, y, w, hh, tilt) {
   c.save(); c.translate(x + w / 2, y + hh / 2); c.rotate(tilt * Math.PI / 180);
-  c.fillStyle = '#fff'; c.shadowColor = 'rgba(43,38,34,.28)'; c.shadowBlur = 10; c.shadowOffsetY = 3; c.fillRect(-w / 2, -hh / 2, w, hh); c.shadowColor = 'transparent';
+  box(c, -w / 2, -hh / 2, w, hh, '#fff', 8);
   const m = Math.round(w * .05), ih = hh - 2 * m - m * 2.2;
-  if (im) { c.imageSmoothingQuality = 'high'; cover(c, im, -w / 2 + m, -hh / 2 + m, w - 2 * m, ih); }
-  else { c.fillStyle = '#ECE5D8'; c.fillRect(-w / 2 + m, -hh / 2 + m, w - 2 * m, ih); }
+  if (im) cover(c, im, -w / 2 + m, -hh / 2 + m, w - 2 * m, ih);
+  else { c.fillStyle = GRAY; c.fillRect(-w / 2 + m, -hh / 2 + m, w - 2 * m, ih); }
   c.restore();
 }
 function sticker(c, cx, cy, s = 1) {
-  c.save(); c.translate(cx, cy); c.rotate(-8 * Math.PI / 180); c.scale(s, s);
-  c.fillStyle = '#fff'; c.shadowColor = 'rgba(43,38,34,.3)'; c.shadowBlur = 6; c.shadowOffsetY = 3; c.fillRect(-96, -44, 192, 88); c.shadowColor = 'transparent';
-  c.fillStyle = ACC; c.font = '700 60px "Nanum Pen Script", cursive'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('비밀!', 0, 4); c.restore();
+  c.save(); c.translate(cx, cy); c.rotate(-6 * Math.PI / 180); c.scale(s, s);
+  box(c, -96, -44, 192, 88, YEL, 6);
+  c.fillStyle = INK; c.font = `700 54px ${HAND}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('비밀!', 0, 4); c.restore();
 }
-function base(c, title, sub) {
-  c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
-  c.strokeStyle = 'rgba(43,38,34,.07)'; c.lineWidth = 2; c.beginPath();
-  for (let x = 0; x <= W; x += 36) { c.moveTo(x, 0); c.lineTo(x, H); }
-  for (let y = 0; y <= H; y += 36) { c.moveTo(0, y); c.lineTo(W, y); }
-  c.stroke();
-  c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = INK; c.font = '700 48px "Gowun Batang", serif'; c.fillText(title, 72, 330);
-  c.textAlign = 'right'; c.font = '500 26px Pretendard, sans-serif'; c.fillStyle = PENCIL; c.fillText(sub, W - 72, 330); c.textAlign = 'left';
+function base(c, title, sub, file) {
+  seed = 7;
+  c.fillStyle = GRAY; c.fillRect(0, 0, W, H);
+  // 그림판 창: 제목줄 + 흰 캔버스 + 아래 팔레트 칸
+  c.fillStyle = '#fff'; c.fillRect(36, 120, W - 72, 1732);
+  box(c, 36, 120, W - 72, 1732, 'rgba(0,0,0,0)', 0);
+  c.fillStyle = INK; c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = `700 34px ${UI}`; c.fillText(`${file}.bmp - 그림판`, 60, 78);
+  [0, 1, 2].forEach((i) => { const x = W - 60 - 56 * (3 - i) - 8 * (2 - i); c.fillStyle = '#fff'; c.fillRect(x, 50, 56, 56); box(c, x, 50, 56, 56, '#fff', 0); c.fillStyle = INK; c.font = `700 30px ${UI}`; c.textAlign = 'center'; c.fillText(['_', '□', 'X'][i], x + 28, 80); });
+  PALETTE.forEach((col, i) => { c.fillStyle = col; c.fillRect(48 + i * 52, 1870, 44, 36); wob(c, 48 + i * 52, 1870, 92 + i * 52, 1870, 3); wob(c, 92 + i * 52, 1870, 92 + i * 52, 1906, 3); wob(c, 92 + i * 52, 1906, 48 + i * 52, 1906, 3); wob(c, 48 + i * 52, 1906, 48 + i * 52, 1870, 3); });
+  c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = INK; c.font = `700 52px ${UI}`; c.fillText(title, 72, 330);
+  c.textAlign = 'right'; c.font = `400 26px ${UI}`; c.fillStyle = PENCIL; c.fillText(sub, W - 72, 330); c.textAlign = 'left';
 }
 function footer(c, link) {
-  c.fillStyle = INK; c.font = '700 34px "Gowun Batang", serif'; c.fillText('남이 쓰는 내 일기', 72, 1630);
-  c.fillStyle = PENCIL; c.font = '500 26px Pretendard, sans-serif'; c.fillText(shortUrl(), 72, 1672);
+  c.fillStyle = INK; c.font = `700 34px ${UI}`; c.fillText('남이 쓰는 내 일기', 72, 1630);
+  c.fillStyle = PENCIL; c.font = `400 26px ${UI}`; c.fillText(shortUrl(), 72, 1672);
   try {
     const q = qrcode(0, 'M'); q.addData(link); q.make();
     const n = q.getModuleCount(), px = Math.floor(120 / n), off = W - 72 - px * n;
-    c.fillStyle = '#fff'; c.fillRect(off - 8, 1566, px * n + 16, px * n + 16); c.fillStyle = INK;
+    box(c, off - 12, 1562, px * n + 24, px * n + 24, '#fff', 6); c.fillStyle = INK;
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) c.fillRect(off + k * px, 1574 + r * px, px, px);
   } catch { /* QR이 안 돼도 카드는 나간다 */ }
 }
@@ -52,42 +71,42 @@ function footer(c, link) {
 async function dayCard(c, api, [bookId, ownerId, dowS, month]) {
   const dow = +dowS, [book, data] = await Promise.all([api.getBook(bookId), api.getPage(bookId, ownerId, month)]);
   const owner = book.members.find((m) => m.id === ownerId)?.name || '';
-  base(c, `${monthNum(month + '-01')}월의 ${DOW[dow]}요일들`, `${book.name} · ${owner}`);
+  base(c, `${monthNum(month + '-01')}월의 ${DOW[dow]}요일들`, `${book.name} · ${owner}`, `${monthNum(month + '-01')}월의_${DOW[dow]}요일들`);
   const ds = datesOf(month, dow);
   for (let i = 0; i < 5; i++) {
     const y = 360 + i * 240;
-    c.strokeStyle = 'rgba(43,38,34,.2)'; c.lineWidth = 2; c.beginPath(); c.moveTo(72, y + 240); c.lineTo(W - 72, y + 240); c.stroke();
+    wob(c, 72, y + 240, W - 72, y + 240, 4);
     const d = ds[i]; if (!d) continue;
-    c.fillStyle = PENCIL; c.font = '600 26px Pretendard, sans-serif'; c.textAlign = 'left'; c.fillText(`${monthNum(d)}.${dayNum(d)} ${DOW[dow]}`, 72, y + 46);
+    c.fillStyle = INK; c.font = `700 28px ${UI}`; c.textAlign = 'left'; c.fillText(`${monthNum(d)}.${dayNum(d)} ${DOW[dow]}`, 72, y + 46);
     const s = data.slips.find((x) => x.date === d), pen = data.pencils.find((x) => x.date === d);
     if (s) {
       const im = s.hasPhoto ? await img(s.thumb) : null, tw = im ? 700 : 900;
       if (im) polaroid(c, im, W - 72 - 160, y + 28, 160, 200, (i % 5) - 2);
       if (s.locked) {
-        c.fillStyle = 'rgba(43,38,34,.4)'; for (let k = 0; k < 2; k++) c.fillRect(72, y + 80 + k * 40, tw * (k ? .6 : .9), 16);
+        c.fillStyle = '#D9D9D9'; for (let k = 0; k < 2; k++) c.fillRect(72, y + 80 + k * 40, tw * (k ? .6 : .9), 18);
         sticker(c, 480, y + 120);
       } else {
-        c.fillStyle = INK; c.font = '400 36px "Gowun Batang", serif'; wrap(c, s.text, tw, 2).forEach((t, k) => c.fillText(t, 72, y + 92 + k * 46));
-        c.fillStyle = PENCIL; c.font = '500 24px Pretendard, sans-serif'; c.fillText(`— ${s.authorName}`, 72, y + 200);
-        if (s.ps) { c.fillStyle = INK; c.font = '400 40px "Nanum Pen Script", cursive'; c.fillText(`P.S. ${s.ps}`, 222, y + 204); }
+        c.fillStyle = INK; c.font = `400 40px ${HAND}`; wrap(c, s.text, tw, 2).forEach((t, k) => c.fillText(t, 72, y + 92 + k * 46));
+        c.fillStyle = PENCIL; c.font = `400 24px ${UI}`; c.fillText(`— ${s.authorName}`, 72, y + 200);
+        if (s.ps) { c.fillStyle = PENCIL; c.font = `400 38px ${HAND}`; c.fillText(`P.S. ${s.ps}`, 260, y + 204); }
       }
-    } else if (pen) { c.fillStyle = PENCIL; c.font = '400 40px "Nanum Pen Script", cursive'; c.fillText(pen.text, 72, y + 110); }
+    } else if (pen) { c.fillStyle = PENCIL; c.font = `400 40px ${HAND}`; c.fillText(pen.text, 72, y + 110); }
   }
   footer(c, appBase());
   return `${book.name}-${monthNum(month + '-01')}월-${DOWL[dow]}`;
 }
 async function slipCard(c, api, [id]) {
   const s = await api.slip(id), book = await api.getBook(s.bookId), owner = book.members.find((m) => m.id === s.ownerId)?.name || '';
-  base(c, `${owner}의 ${dateLabel(s.date)}`, book.name);
+  base(c, `${owner}의 ${dateLabel(s.date)}`, book.name, `일기_${s.date}`);
   const im = s.hasPhoto ? await img(s.photo || s.thumb) : null, pw = 700, ph = 875;
   polaroid(c, im, (W - pw) / 2, 400, pw, ph, -1.2);
   if (s.locked) sticker(c, W / 2, 400 + ph / 2, 1.6);
   c.textAlign = 'left';
-  if (s.locked) { c.fillStyle = 'rgba(43,38,34,.4)'; c.fillRect(190, 1360, 700, 18); c.fillRect(190, 1405, 460, 18); }
+  if (s.locked) { c.fillStyle = '#D9D9D9'; c.fillRect(190, 1360, 700, 20); c.fillRect(190, 1405, 460, 20); }
   else {
-    c.fillStyle = INK; c.font = '400 40px "Gowun Batang", serif'; wrap(c, s.text, 700, 3).forEach((t, k) => c.fillText(t, 190, 1370 + k * 54));
-    c.fillStyle = PENCIL; c.font = '500 26px Pretendard, sans-serif'; c.fillText(`— ${s.authorName}`, 190, 1540);
-    if (s.ps) { c.fillStyle = INK; c.font = '400 48px "Nanum Pen Script", cursive'; c.fillText(`P.S. ${s.ps}`, 340, 1544); }
+    c.fillStyle = INK; c.font = `400 44px ${HAND}`; wrap(c, s.text, 700, 3).forEach((t, k) => c.fillText(t, 190, 1370 + k * 54));
+    c.fillStyle = PENCIL; c.font = `400 26px ${UI}`; c.fillText(`— ${s.authorName}`, 190, 1520);
+    if (s.ps) { c.fillStyle = PENCIL; c.font = `400 44px ${HAND}`; c.fillText(`P.S. ${s.ps}`, 380, 1524); }
   }
   footer(c, appBase());
   return `일기-${s.date}`;
@@ -106,7 +125,7 @@ export async function mount({ params, go, api }) {
     view, h('div', { class: 'foot' }, save, h('button', { class: 'link', text: '주소 복사 (스토리 링크 스티커용)', onclick: copy })));
   (async () => {
     try {
-      await Promise.all(['700 48px "Gowun Batang"', '400 40px "Gowun Batang"', '700 60px "Nanum Pen Script"', '400 40px "Nanum Pen Script"', '500 26px Pretendard'].map((f) => document.fonts.load(f, '가나다P.S.').catch(() => {})));
+      await Promise.all(['700 52px Galmuri11', '400 26px Galmuri11', '700 54px Gaegu', '400 40px Gaegu'].map((f) => document.fonts.load(f, '가나다P.S.').catch(() => {})));
       name = await (kind === 'day' ? dayCard : slipCard)(cv.getContext('2d'), api, args);
       blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
       view.replaceChildren(cv); save.disabled = false;

@@ -22,6 +22,7 @@ export function createRemote(config) {
       let m = ''; try { m = JSON.parse(text).message || ''; } catch { /* 본문이 JSON이 아님 */ }
       const i = m.indexOf('|');
       if (i > 0) { const code = m.slice(0, i); if (code === 'auth') { localStorage.removeItem(TK); meCache = null; } throw err(code, m.slice(i + 1)); }
+      if (r.status === 400) throw err('nofound', '찾을 수 없는 주소예요.');   // 엉뚱한 id(uuid 아님) 등 잘못된 요청
       throw err('server', '서버가 잠깐 말을 안 들어요. 다시 해 주세요.');
     }
     return text ? JSON.parse(text) : null;

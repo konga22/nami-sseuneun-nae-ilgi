@@ -270,5 +270,9 @@ input, textarea { font: inherit; color: inherit; border: 0; background: none; ou
 .cell:disabled { cursor: default; }
 
 /* 처음 화면 대표 그림: 파일이 없으면 CSS 책으로 */
-.hero { width: 240px; height: 240px; object-fit: contain; mix-blend-mode: multiply; align-self: center; margin-bottom: var(--s2); }
+.hero-wrap { flex: 1; min-height: 0; display: grid; place-items: center; padding-top: 6%; }
+.lead--end { margin-top: 0; padding-bottom: var(--s4); }
+.screen.shelfbg { background-color: #ECE5D8; }
+.fold { grid-column: 1 / -1; display: flex; align-items: flex-start; justify-content: center; padding-top: 18px; font-family: var(--f-hand); font-size: 20px; color: var(--pencil); opacity: .7; }
+.hero { -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); width: 280px; height: 280px; object-fit: contain; mix-blend-mode: multiply; align-self: center; margin-bottom: var(--s2); }
 .start-sub { text-align: center; }

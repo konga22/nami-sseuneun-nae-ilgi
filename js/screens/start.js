@@ -10,8 +10,9 @@ export async function mount({ go, api, offline }) {
   const demo = flags.demo ? h('button', { class: 'link', text: '시연 계정(지수)으로 들어가기', onclick: async () => { await api.login('지수', '1234'); back(); } }) : null;
   const el = h('div', { style: { display: 'contents' } },
     h('div', { class: 'center' },
-      h('div', { class: 'lead', style: { marginTop: '22%' } },
-        h('img', { class: 'hero', src: 'assets/img/hero-diary.jpg', alt: '', onerror() { this.replaceWith(h('div', { class: 'cover-mini', 'aria-hidden': 'true' }, h('i'), h('span', { text: '남이 쓰는 내 일기' }))); } }),
+      h('div', { class: 'hero-wrap' },
+        h('img', { class: 'hero', src: 'assets/img/hero-diary.jpg', alt: '', onerror() { this.replaceWith(h('div', { class: 'cover-mini', 'aria-hidden': 'true' }, h('i'), h('span', { text: '남이 쓰는 내 일기' }))); } })),
+      h('div', { class: 'lead lead--end' },
         h('h1', { class: 'h1', text: '남이 쓰는 내 일기' }),
         h('p', { text: '내 하루를 친구가 대신 써 줘요.' }),
         h('p', { text: '나는 맨 아래 한 줄, P.S.만 달아요.' }),

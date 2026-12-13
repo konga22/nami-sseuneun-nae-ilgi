@@ -3,6 +3,7 @@ import { h, today, ym, monthNum, dowOf } from '../util.js';
 import { sheet, pick, toast, share, joinLink, errMsg } from '../ui.js';
 
 export async function mount({ me, go, api }) {
+  document.getElementById('screen')?.classList.add('shelfbg');
   let books = await api.listBooks(), last = '';
   const grid = h('div', { class: 'shelf' }), foot = h('div', { class: 'foot' });
   const ownBook = books.find((b) => b.createdBy === me.id);

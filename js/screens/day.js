@@ -99,7 +99,13 @@ export async function mount({ me, params, q, go, api }) {
     } else c.disabled = true;
     return c;
   }
-  function paintPage() { const ds = datesOf(month, dow); page.replaceChildren(...Array.from({ length: 5 }, (_, i) => cell(ds[i], i))); }
+  // 아직 안 온 칸은 한 줄로 접는다(월초에 빈 칸 4개가 화면을 차지하지 않게). 접힌 줄은 남은 칸 높이를 모두 쓰되 글자는 맨 위에 둔다.
+  function paintPage() {
+    const ds = datesOf(month, dow), first = ds.findIndex((d) => d && d > T);
+    const cells = Array.from({ length: first < 0 ? 5 : first }, (_, i) => cell(ds[i], i));
+    if (first >= 0) cells.push(h('div', { class: 'fold', style: { gridRow: `span ${5 - first}` }, text: `${monthNum(ds[first])}월 ${dayNum(ds[first])}일에 열려요` }));
+    page.replaceChildren(...cells);
+  }
   // 추신이 달린, 내가 쓴 글(아직 안 본 것)
   const ackSlip = () => (!mine ? data.slips.find((s) => s.mine && s.ps && !localStorage.getItem(seenKey(s.id))) : null);
   const mySay = () => share('오늘 내 일기 2줄만 써 줘! 나도 네 일기에 추신 달아 줄게.', joinLink(book.code, me.id, T));

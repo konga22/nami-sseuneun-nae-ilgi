@@ -120,6 +120,8 @@ input, textarea { font: inherit; color: inherit; border: 0; background: none; ou
 .book::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 1px; background: rgba(43, 38, 34, .2); }
 .book--0 { background: var(--well-2); } .book--1 { background: var(--ink); color: var(--paper); } .book--2 { background: var(--well); }
 .book--0 { background-image: url('../assets/img/cover-linen.jpg'); } .book--1 { background-image: url('../assets/img/cover-kraft.jpg'); } .book--2 { background-image: url('../assets/img/cover-olive.jpg'); } .book { background-size: cover; }
+.book--0, .book--2 { color: #F6F2EA; } .book--1 { color: #2B2622; }   /* 사진 표지: 어두운 린넨·올리브는 밝은 글자, 크라프트는 먹색 글자 */
+.book__meta { text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
 .book::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: rgba(0, 0, 0, .12); border-radius: 2px 0 0 2px; }
 .book--1::before { background: rgba(255, 255, 255, .2); }
 .book__label { position: absolute; left: 20px; right: 12px; top: 26px; background: var(--paper); color: var(--ink); padding: 10px 8px; text-align: center; font-family: var(--f-serif); font-weight: 700; font-size: 15px; line-height: 1.35; word-break: keep-all; }

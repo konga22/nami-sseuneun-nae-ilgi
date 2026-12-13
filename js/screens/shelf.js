@@ -34,10 +34,11 @@ export async function mount({ me, go, api }) {
     grid.replaceChildren(...(books.length ? books.map((b, i) => h('button', { class: `book book--${i % 3}`, 'aria-label': `${b.name} 다이어리 열기`, onclick: () => go(b.pending ? `/marks/${b.id}` : `/book/${b.id}/${me.id}/${dowOf(today())}`) },
       b.pending ? h('span', { class: 'ribbon', text: b.pending, 'aria-label': `책갈피 ${b.pending}장` }) : null,
       h('span', { class: 'book__label', text: b.name }), h('span', { class: 'book__meta', text: `${monthNum(today())}월 · ${b.cells}칸` })))
-      : [h('div', { class: 'empty' }, h('div', { class: 'cover-mini', 'aria-hidden': 'true' }, h('span', { text: '비어 있어요' })), h('p', { text: '아직 꽂힌 다이어리가 없어요.' }), h('p', { text: '친구들과 쓸 첫 권을 만들어 보세요.' }))]));
+      : [h('div', { class: 'empty' }, h('img', { class: 'hero', src: 'assets/img/empty-shelf.jpg', alt: '', onerror() { this.replaceWith(h('div', { class: 'cover-mini', 'aria-hidden': 'true' }, h('span', { text: '비어 있어요' }))); } }), h('p', { text: '아직 꽂힌 다이어리가 없어요.' }), h('p', { text: '친구들과 쓸 첫 권을 만들어 보세요.' }))]));
+    if (books.length) grid.append(h('button', { class: 'slot', onclick: newBook, 'aria-label': '새 다이어리 만들기' }, h('b', { text: '+' }), '새 다이어리'));
     foot.replaceChildren(books.length && !ownBook
-      ? h('button', { class: 'big', text: '나도 내 일기 부탁하기', onclick: ask })
-      : h('button', { class: 'big', text: '새 다이어리 만들기', onclick: newBook }));
+      ? h('button', { class: 'big big--line', text: '나도 내 일기 부탁하기', onclick: ask })
+      : books.length ? h('button', { class: 'big big--line', text: '오늘 내 일기 부탁하기', onclick: ask }) : h('button', { class: 'big', text: '새 다이어리 만들기', onclick: newBook }));
   };
   paint();
   const el = h('div', { style: { display: 'contents' } },

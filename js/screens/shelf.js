@@ -1,6 +1,6 @@
 // 책장(홈): 무리마다 다이어리 한 권. 누를 것은 책과 아래 큰 버튼 하나.
 import { h, today, ym, monthNum, dowOf } from '../util.js';
-import { sheet, pick, toast, share, joinLink, errMsg } from '../ui.js';
+import { sheet, pick, toast, share, joinLink, errMsg, tour, tourSeen } from '../ui.js';
 import { loadPair } from '../pair.js';
 
 export async function mount({ me, go, api }) {
@@ -34,7 +34,7 @@ export async function mount({ me, go, api }) {
     const b = ownBook || books[0]; if (!b) return;
     await share('오늘 내 일기 2줄만 써 줘!', joinLink(b.code, me.id, today()));
   };
-  const account = () => pick(`${me.name}`, [{ label: '이 기기에서 나가기', sub: '다시 들어올 땐 이름 + 숫자 4자리', value: 'out' }]).then(async (v) => { if (v === 'out') { await api.logout(); go('/start'); } });
+  const account = () => pick(`${me.name}`, [{ label: '처음 안내 다시 보기', sub: '일기가 오가는 흐름 3장', value: 'tour' }, { label: '이 기기에서 나가기', sub: '다시 들어올 땐 이름 + 숫자 4자리', value: 'out' }]).then(async (v) => { if (v === 'out') { await api.logout(); go('/start'); } else if (v === 'tour') tour(); });
 
   const paint = () => {
     grid.replaceChildren(...(books.length ? books.map((b, i) => h('button', { class: `book book--${i % 3}`, 'aria-label': `${b.name} 다이어리 열기`, onclick: () => go(b.pending ? `/marks/${b.id}` : `/book/${b.id}/${me.id}/${dowOf(today())}`) },
@@ -53,6 +53,6 @@ export async function mount({ me, go, api }) {
     grid, foot);
   el.querySelector('.kind[aria-disabled]').style.opacity = '.4';
   return {
-    el, async poll() { const n = await api.listBooks(); books = n; const pr = await loadPairs(), k = JSON.stringify([n, pr.map(([b, p]) => [b.id, p.pair.id])]); if (k !== last) { last = k; pairs = pr; paint(); paintBand(); } },
+    el, after() { if (!tourSeen()) tour(); }, async poll() { const n = await api.listBooks(); books = n; const pr = await loadPairs(), k = JSON.stringify([n, pr.map(([b, p]) => [b.id, p.pair.id])]); if (k !== last) { last = k; pairs = pr; paint(); paintBand(); } },
   };
 }

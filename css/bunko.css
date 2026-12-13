@@ -214,3 +214,20 @@ img[src*="paint-"] { image-rendering: auto; }
 .shelfscroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .shelfscroll .shelf { flex: none; overflow: visible; }
 .shelfscroll .desk { flex: none; overflow: visible; }
+
+/* ===== 쪽지 쓰기: 책에서 떼어 낸 쪽지 한 장 ===== */
+.past { height: auto; min-height: 0; justify-content: flex-start; padding-top: var(--s2); }
+.past .pcell { opacity: .7; padding: 4px 0; }
+.past .none { padding: 8px 0; }
+.write-title { padding: var(--s3) var(--edge) var(--s2); font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.pick { position: relative; background: #fff; box-shadow: var(--shadow); height: 24%; min-height: 120px; transform: rotate(-.8deg); margin-top: 4px; }
+.pick::before { content: ''; position: absolute; left: 50%; top: -9px; width: 62px; height: 18px; margin-left: -31px; background: rgba(223, 214, 190, .8); transform: rotate(2deg); box-shadow: 0 1px 1px rgba(0, 0, 0, .1); z-index: 2; }
+.pick img { padding: 8px 8px 8px; background: #fff; }
+.say { position: relative; margin-top: var(--s5); padding: 14px 14px 4px 38px; background: #fff; box-shadow: var(--shadow); transform: rotate(.5deg); }
+.say::before { content: ''; position: absolute; left: 26px; top: 0; bottom: 0; width: 1px; background: #E6BDB6; }
+.say::after { content: ''; position: absolute; left: 50%; top: -9px; width: 54px; height: 16px; margin-left: -27px; background: rgba(223, 214, 190, .8); transform: rotate(-3deg); box-shadow: 0 1px 1px rgba(0, 0, 0, .1); }
+.say textarea { height: 128px; background-image: repeating-linear-gradient(transparent 0 31px, #D8E1EA 31px 32px); font-family: var(--f-serif); font-size: 16px; line-height: 32px; }
+.say textarea::placeholder { font-family: var(--f-hand); font-size: 22px; color: #A39D8F; }
+.count { padding: 0 14px 6px 0; }
+/* 다이어리 면: 왼쪽 제본 음영 */
+.page { box-shadow: inset 10px 0 10px -10px rgba(35, 33, 30, .16); }

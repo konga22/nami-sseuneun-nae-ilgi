@@ -1,5 +1,5 @@
 // 9:16 공유 카드(1080x1920): 요일 한 면 또는 칸 하나. canvas로 직접 그린다. 비밀 칸은 흐린 그대로, 익명 칸은 이름 없이.
-import { h, datesOf, monthNum, dayNum, DOW, DOWL, dateLabel } from '../util.js';
+import { h, datesOf, monthNum, dayNum, DOW, DOWL, dateLabel, today } from '../util.js';
 import { toast, shortUrl, appBase, showLink } from '../ui.js';
 
 const W = 1080, H = 1920, INK = '#23211E', PENCIL = '#757068', ACC = '#1F4D3B', YEL = '#DDE8DF', GRAY = '#E8E2D4';
@@ -54,7 +54,7 @@ function base(c, title, sub, file) {
   wob(c, 72, 300, W - 72, 300, 2);
 }
 function footer(c, link) {
-  c.fillStyle = PENCIL; c.font = `400 22px ${UI}`; c.textAlign = 'center'; c.fillText(`정가 0원 · 제1쇄 ${new Date().toISOString().slice(0, 10).replace(/-/g, '.')} · 발행 친구들`, W / 2, 1830); c.textAlign = 'left';
+  c.fillStyle = PENCIL; c.font = `400 22px ${UI}`; c.textAlign = 'center'; c.fillText(`정가 0원 · 제1쇄 ${today().replace(/-/g, '.')} · 발행 친구들`, W / 2, 1830); c.textAlign = 'left';
   c.fillStyle = '#D9D2C2'; c.fillRect(72, 1790, W - 144, 2);
   c.fillStyle = INK; c.font = `700 34px ${UI}`; c.fillText('남이 쓰는 내 일기', 72, 1630);
   c.fillStyle = PENCIL; c.font = `400 26px ${UI}`; c.fillText(shortUrl(), 72, 1672);

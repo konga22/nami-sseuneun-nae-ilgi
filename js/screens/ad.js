@@ -4,6 +4,7 @@ import { toast, errMsg } from '../ui.js';
 
 export async function mount({ params, go, api }) {
   const id = params[0]; let n = 5, t;
+  await api.slip(id);                                      // 없는 글이면 여기서 '사라진 글이에요' 오류 화면으로
   api.adStart?.(id).catch(() => {});                       // 서버는 "보기 시작한 시각"을 이 사람 몫으로 남기고, 4초가 지나야 이름을 내려 준다
   const sec = h('div', { class: 'by', text: `${n}초 뒤에 닫을 수 있어요` });
   const close = h('button', { class: 'big', disabled: true, text: '5초 기다리는 중' });

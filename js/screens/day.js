@@ -10,7 +10,9 @@ const DUMMY = '오늘은 하루 종일 비가 와서 괜히 마음이 느긋했�
 
 export async function mount({ me, params, q, go, api }) {
   const [bookId, ownerId] = params; let dow = +params[2]; const month = q.get('m') || ym(today());
-  let book = await api.getBook(bookId), data = await api.getPage(bookId, ownerId, month), last = '', peopleOpen = false;
+  let book = await api.getBook(bookId);
+  if (!book.members.some((m) => m.id === ownerId)) { toast('이 다이어리에 없는 사람이에요'); go('/', true); return { el: h('div') }; }
+  let data = await api.getPage(bookId, ownerId, month), last = '', peopleOpen = false;
   let pairInfo = ownerId === me.id ? await loadPair(api, bookId) : null;   // 오늘의 짝(내 면에서만)
   const ownerName = () => book.members.find((m) => m.id === ownerId)?.name || '';
   document.getElementById('screen')?.classList.add('grid');

@@ -13,6 +13,8 @@ export async function mount({ me, params, q, go, api, path }) {
     if (me && ownerId === me.id && book.members.some((m) => m.id === me.id)) { go(`/book/${bookId}/${me.id}/${dowOf(today())}`, true); return { el: h('div') }; }
   } else {
     [bookId, ownerId, date] = params; book = await api.getBook(bookId);
+    if (ownerId === me.id) { toast('내 일기는 남이 써 줘요'); go(`/book/${bookId}/${me.id}/${dowOf(today())}`, true); return { el: h('div') }; }
+    if (!book.members.some((m) => m.id === ownerId)) { toast('이 다이어리에 없는 사람이에요'); go(`/book/${bookId}/${me.id}/${dowOf(today())}`, true); return { el: h('div') }; }
     if (!writable(date)) { toast('지난주 칸은 닫혔어요. 오늘 칸에 써 주세요'); date = today(); }
     const pg = await api.getPage(bookId, ownerId, ym(date)), dow = dowOf(date);
     teaser = datesOf(ym(date), dow).filter((d) => d < date).slice(-2).map((d) => { const s = pg.slips.find((x) => x.date === d); return { date: d, text: s && !s.locked ? s.text : '', locked: !!s?.locked, thumb: s?.thumb || '', ps: s?.ps || '', authorName: s?.authorName || '' }; });

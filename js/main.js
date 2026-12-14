@@ -35,7 +35,7 @@ async function render() {
     const me = await api.session();
     if (r[2] && !me) { sessionStorage.setItem('ilgi:return', location.hash); return go('/start', true); }
     const mod = await r[1]();
-    const params = (path.match(r[0]) || []).slice(1).map(decodeURIComponent);
+    const params = (path.match(r[0]) || []).slice(1).map((v) => { try { return decodeURIComponent(v); } catch { return v; } });   // 깨진 %가 든 링크도 '찾을 수 없음'으로
     const view = await mod.mount({ me, params, q, go, api, offline, path });
     if (my !== seq) { view?.dispose?.(); return; }
     cur = view; screen.replaceChildren(view.el);

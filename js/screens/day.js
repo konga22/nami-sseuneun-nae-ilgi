@@ -107,6 +107,7 @@ export async function mount({ me, params, q, go, api }) {
       if (!writable(date)) { c.classList.add('cell--closed'); c.disabled = true; main.append(h('span', { class: 'closed', text: '지나간 칸' })); c.setAttribute('aria-label', `${monthNum(date)}월 ${dayNum(date)}일, 지난주라 닫힌 칸`); }
       else {
         if (isToday) tag.append(h('span', { class: 'cell__now', text: '오늘' }));
+        main.append(h('span', { class: 'cell__hint', text: mine ? (isToday ? '친구가 써 주면 여기 붙어요 · 눌러서 연필로 한 줄' : '비어 있어요 · 눌러서 연필로 한 줄') : '눌러서 이 칸 써 주기' }));
         c.onclick = () => (mine ? pencilSheet(date) : go(`/write/${bookId}/${ownerId}/${date}`));
       }
     } else c.disabled = true;

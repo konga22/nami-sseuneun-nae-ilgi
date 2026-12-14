@@ -86,8 +86,11 @@ export async function mount({ me, params, q, go, api, path, from }) {
 
   const el = h('div', { style: { display: 'contents' } },
     h('div', { class: 'bar' }, h('div', { class: 'bar__side' }), h('div', { class: 'bar__title', style: { fontSize: '13px', color: 'var(--sub)', fontFamily: 'var(--f-sans)', fontWeight: 500 }, text: book.name }), h('div', { class: 'bar__side bar__side--r' }, viaLink && !me ? null : h('button', { class: 'xbtn', 'aria-label': '닫기', text: '×', onclick: () => go(from || (me && book.members.some((m) => m.id === me.id) ? `/book/${bookId}/${ownerId}/${dowOf(today())}` : '/')) }))),
-    modes, past, h('h1', { class: 'write-title', text: `${owner}의 ${dateLabel(date)}` }), note, modeNote, pickBox, file,
-    h('div', { class: 'say' }, ta, count), swRow, chips, h('div', { style: { flex: 1 } }), h('div', { class: 'foot' }, send));
+    h('div', { class: 'wscroll' },
+      h('div', { class: 'wcard' }, h('h1', { class: 'write-title', text: `${owner}의 ${dateLabel(date)}` }), modes, note, modeNote, pickBox, file,
+        h('div', { class: 'say' }, ta, count), swRow, chips),
+      past),
+    h('div', { class: 'foot' }, send));
   refresh();
   return { el };
 }

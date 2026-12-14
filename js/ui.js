@@ -106,10 +106,11 @@ export function askIdentity(mode = 'signup') {
 export { sleep, reduced, rid };
 
 // 처음 안내: 핵심 흐름 3장. 건너뛸 수 있고, 한 번 보면(끝까지든 건너뛰든) 다시 안 뜬다. 계정 창에서 다시 볼 수 있다.
+// 그림: 실제 장면 사진(Gemini 이미지, 사람 얼굴·캐릭터·누끼 물건 없음) — assets/scene/tut1~3.jpg
 const TOUR = [
-  { cover: '내 일기', t: '내 일기는 친구가 써 줘요', p: '오늘 있었던 일을 친구가 내 칸에 한두 줄 써서 보내요. 내가 쓰는 게 아니에요.' },
-  { cover: '책갈피', t: '책갈피로 도착해요', p: '친구 글은 먼저 책갈피로 와요. 읽고 P.S. 한 줄을 달아 붙이거나, 마음에 안 들면 접어 버려요. 쓴 사람은 몰라요.' },
-  { cover: '오늘의 짝', t: '오늘은 누구에게 써 줄까?', p: '오늘의 짝이 한 명씩 알려 줘요. 건너뛰어도 괜찮고, 다른 친구를 골라도 돼요. 그날 못 봤다면 상상 일기로 써요.' },
+  { img: 'assets/scene/tut1.jpg', t: '내 일기는 친구가 써 줘요', p: '오늘 있었던 일을 친구가 내 칸에 한두 줄 써서 보내요. 내가 쓰는 게 아니에요.' },
+  { img: 'assets/scene/tut2.jpg', t: '책갈피로 도착해요', p: '친구 글은 먼저 책갈피로 와요. 읽고 P.S. 한 줄을 달아 붙이거나, 마음에 안 들면 접어 버려요. 쓴 사람은 몰라요.' },
+  { img: 'assets/scene/tut3.jpg', t: '같은 요일이 한 면에 쌓여요', p: '매주 같은 요일 칸이 한 면에 모여요. 오늘의 짝이 알려 주는 친구에게 한두 줄 써 주면 그 친구 면이 채워져요.' },
 ];
 export const tourSeen = () => { try { return !!localStorage.getItem('ilgi:v1:tour'); } catch { return true; } };
 export function tour() {
@@ -122,7 +123,8 @@ export function tour() {
       const s = TOUR[i], last = i === TOUR.length - 1;
       root.replaceChildren(); put(root,
         h('div', { class: 'tour__top' }, h('button', { class: 'link', text: last ? '' : '건너뛰기', onclick: end })),
-        h('div', { class: 'tour__body' }, h('div', { class: 'cover-mini cover-mini--big', 'aria-hidden': 'true' }, h('i'), h('span', { text: s.cover })), h('h2', { text: s.t }), h('p', { text: s.p })),
+        h('div', { class: 'tour__photo' }, h('img', { src: s.img, alt: '' })),
+        h('div', { class: 'tour__body' }, h('h2', { text: s.t }), h('p', { text: s.p })),
         h('div', { class: 'tour__dots', 'aria-hidden': 'true' }, ...TOUR.map((_, k) => h('i', { class: k === i ? 'on' : '' }))),
         h('div', { class: 'foot' }, h('button', { class: 'big', text: last ? '시작하기' : '다음', onclick: () => { if (last) end(); else { i++; paint(); } } })));
     };

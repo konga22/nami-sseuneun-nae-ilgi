@@ -2,6 +2,7 @@
 import { h, today, ym, monthNum, dowOf, dateLabel } from '../util.js';
 import { sheet, pick, toast, share, joinLink, errMsg, tour, tourSeen, sampleNote } from '../ui.js';
 import { loadPair } from '../pair.js';
+import { mountShelf3D } from '../shelf3d.js';
 
 export async function mount({ me, go, api }) {
   document.getElementById('screen')?.classList.add('shelfbg');
@@ -57,12 +58,24 @@ export async function mount({ me, go, api }) {
       : books.length ? h('button', { class: 'big big--line', text: '오늘 내 일기 부탁하기', onclick: ask }) : h('button', { class: 'big', text: '새 다이어리 만들기', onclick: newBook }));
   };
   paint(); paintBand(); paintDesk();
+  // 3D 책장(사진 선반 + 각진 책). 책이 없거나 WebGL이 없으면 위 CSS 책장 그대로.
+  const stage3d = h('div', { class: 's3d' });
+  let s3d = null, gone = false;
+  const try3d = async () => {
+    if (!books.length || s3d) return;
+    grid.before(stage3d);
+    stage3d.style.height = `${Math.round(Math.min(400, Math.max(290, (document.getElementById('screen')?.clientHeight || 800) * .45)))}px`;
+    const r = await mountShelf3D(stage3d, { books, sample: !!me.sample, month: monthNum(today()), onOpen: (b) => go(`/book/${b.id}/${me.id}/${dowOf(today())}`), onNew: newBook });
+    if (gone) { r?.dispose(); return; }
+    if (r) { s3d = r; grid.style.display = 'none'; } else stage3d.remove();
+  };
   const el = h('div', { style: { display: 'contents' } },
     h('div', { class: 'bar' }, h('div', { class: 'bar__side' }), h('h1', { class: 'bar__title', text: '내 책장' }), h('div', { class: 'bar__side bar__side--r' }, h('button', { text: me.name, 'aria-label': '내 계정', onclick: account }))), band,
     h('div', { class: 'kinds' }, h('button', { class: 'kind', 'aria-pressed': 'true', text: '친구끼리' }), h('button', { class: 'kind', 'aria-disabled': 'true', text: '연인끼리', onclick: () => toast('곧 열려요') })),
     h('div', { class: 'shelfscroll' }, grid, desk), foot);
   el.querySelector('.kind[aria-disabled]').style.opacity = '.4';
   return {
-    el, after() { if (!tourSeen()) tour(); }, async poll() { const n = await api.listBooks(); books = n; const pr = await loadPairs(), k = JSON.stringify([n, pr.map(([b, p]) => [b.id, p.pair.id])]); if (k !== last) { last = k; pairs = pr; paint(); paintBand(); paintDesk(); } },
+    el, after() { try3d(); if (!tourSeen()) tour(); }, dispose() { gone = true; s3d?.dispose(); },
+    async poll() { const n = await api.listBooks(); books = n; const pr = await loadPairs(), k = JSON.stringify([n, pr.map(([b, p]) => [b.id, p.pair.id])]); if (k !== last) { const first = !last; last = k; pairs = pr; paint(); paintBand(); paintDesk(); if (!first) { if (s3d) s3d.update(books); else try3d(); } } },
   };
 }

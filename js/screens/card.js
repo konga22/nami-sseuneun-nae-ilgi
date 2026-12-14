@@ -3,7 +3,7 @@ import { h, datesOf, monthNum, dayNum, DOW, DOWL, dateLabel, today } from '../ut
 import { toast, shortUrl, appBase, showLink } from '../ui.js';
 
 const W = 1080, H = 1920, INK = '#23211E', PENCIL = '#757068', ACC = '#1F4D3B', YEL = '#DDE8DF', GRAY = '#E8E2D4';
-const UI = '"Hahmlet", serif', HAND = '"Nanum Pen Script", cursive';
+const UI = '"Pretendard", sans-serif', HAND = '"Nanum Pen Script", cursive';
 const PALETTE = ['#000000', '#7F7F7F', '#ED1C24', '#FF5A1F', '#FFF200', '#8CE966', '#70D6FF', '#FFFFFF'];
 const img = (src) => new Promise((ok) => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 function wrap(c, text, maxW, maxLines) {
@@ -123,7 +123,7 @@ export async function mount({ params, go, api, from }) {
     view, h('div', { class: 'foot' }, save, h('button', { class: 'link', text: '주소 복사 (스토리 링크 스티커용)', onclick: copy })));
   (async () => {
     try {
-      await Promise.all(['700 52px Hahmlet', '400 26px Hahmlet', '700 54px Nanum Pen Script', '400 40px Nanum Pen Script'].map((f) => document.fonts.load(f, '가나다P.S.').catch(() => {})));
+      await Promise.all(['700 52px Pretendard', '400 26px Pretendard', '700 54px Nanum Pen Script', '400 40px Nanum Pen Script'].map((f) => document.fonts.load(f, '가나다P.S.').catch(() => {})));
       name = await (kind === 'day' ? dayCard : slipCard)(cv.getContext('2d'), api, args);
       blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
       view.replaceChildren(cv); save.disabled = false;

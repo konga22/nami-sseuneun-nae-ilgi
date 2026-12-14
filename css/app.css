@@ -280,7 +280,7 @@ input, textarea { font: inherit; color: inherit; border: 0; background: none; ou
    그림판 테마: 흰 캔버스, 검정 선(살짝 흔들림), 흐림 없는 계단 그림자, 원색 점.
    글자에는 흔들기 필터를 걸지 않는다(선만 흔든다). 원색 위에는 검정 글자만.
    ===================================================================== */
-*:not(.phone):not(.spin), *::before, *::after { border-radius: 0; }
+/* 12/15: 전체 직각 규칙은 studio.css(둥근 카드)로 바꾸며 뺐다 */
 .screen, .screen.grid { background-image: none; background-color: #fff; }
 .screen.shelfbg { background-color: var(--well); }
 button, input, textarea { -webkit-font-smoothing: none; }

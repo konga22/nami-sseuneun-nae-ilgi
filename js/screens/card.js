@@ -110,16 +110,16 @@ async function slipCard(c, api, [id]) {
   return `일기-${s.date}`;
 }
 
-export async function mount({ params, go, api }) {
+export async function mount({ params, go, api, from }) {
   const kind = params[0], args = kind === 'day' ? params[1].split('.') : [params[1]];
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const view = h('div', { class: 'card-view' }, h('div', { class: 'spin' }));
   let name = '카드', blob = null;
   const save = h('button', { class: 'big', text: '이미지로 저장하기', disabled: true });
-  const back = () => (history.length > 1 ? history.back() : go('/'));
+  const back = () => go(from || (kind === 'day' ? `/book/${args[0]}/${args[1]}/${args[2]}` : `/slip/${args[0]}`));
   const copy = async () => { try { await navigator.clipboard.writeText(appBase()); toast('주소를 복사했어요'); } catch { showLink(appBase()); } };
   const el = h('div', { style: { display: 'contents' } },
-    h('div', { class: 'bar' }, h('button', { class: 'bar__side', text: '닫기', onclick: back }), h('div', { class: 'bar__title', text: '9:16 카드' }), h('div', { class: 'bar__side' })),
+    h('div', { class: 'bar' }, h('div', { class: 'bar__side' }, h('button', { class: 'backbtn', 'aria-label': '뒤로', text: '‹', onclick: back })), h('div', { class: 'bar__title', text: '9:16 카드' }), h('div', { class: 'bar__side' })),
     view, h('div', { class: 'foot' }, save, h('button', { class: 'link', text: '주소 복사 (스토리 링크 스티커용)', onclick: copy })));
   (async () => {
     try {

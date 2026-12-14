@@ -46,7 +46,7 @@ export async function mount({ me, go, api }) {
   const account = () => pick(`${me.name}`, [{ label: '처음 안내 다시 보기', sub: '일기가 오가는 흐름 3장', value: 'tour' }, { label: '이 기기에서 나가기', sub: '다시 들어올 땐 이름 + 숫자 4자리', value: 'out' }]).then(async (v) => { if (v === 'out') { await api.logout(); go('/start'); } else if (v === 'tour') tour(); });
 
   const paint = () => {
-    grid.replaceChildren(...(books.length ? books.map((b, i) => h('button', { class: `book book--${i % 3}`, 'aria-label': `${b.name} 다이어리 열기`, onclick: () => go(b.pending ? `/marks/${b.id}` : `/book/${b.id}/${me.id}/${dowOf(today())}`) },
+    grid.replaceChildren(...(books.length ? books.map((b, i) => h('button', { class: `book book--${i % 3}`, 'aria-label': `${b.name} 다이어리 열기`, onclick: () => go(`/book/${b.id}/${me.id}/${dowOf(today())}`) },   // 책은 늘 요일 면으로(책갈피는 그 안 큰 버튼·책장 아래 쪽지로)
       b.pending ? h('span', { class: 'ribbon', text: b.pending, 'aria-label': `책갈피 ${b.pending}장` }) : null,
       h('span', { class: 'book__label', text: b.name }), h('span', { class: 'book__meta', text: `${monthNum(today())}월 · ${b.cells}칸` })))
       : [h('div', { class: 'empty' }, h('div', { class: 'cover-mini', 'aria-hidden': 'true' }, h('span', { text: '비어 있어요' })), h('p', { text: '아직 꽂힌 다이어리가 없어요.' }), h('p', { text: '친구들과 쓸 첫 권을 만들어 보세요.' }))]));

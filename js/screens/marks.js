@@ -2,7 +2,7 @@
 import { h, put, dateLabel, dowOf, ym, today, sleep } from '../util.js';
 import { toast, errMsg } from '../ui.js';
 
-export async function mount({ me, params, go, api }) {
+export async function mount({ me, params, go, api, from }) {
   const bookId = params[0]; let list = await api.pending(bookId), idx = 0, busy = false;
   const stack = h('div', { class: 'stack' }), title = h('div', { class: 'bar__title' }), foot = h('div', { class: 'foot' });
   const ps = h('input', { type: 'text', maxlength: '30', placeholder: '추신 한 줄 (비워도 돼요)', 'aria-label': 'P.S. 한 줄' });
@@ -42,7 +42,7 @@ export async function mount({ me, params, go, api }) {
   let sx = 0; stack.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
   stack.addEventListener('touchend', (e) => { if (list.length > 1 && Math.abs(e.changedTouches[0].clientX - sx) > 70) { idx++; paint(); } }, { passive: true });
   const el = h('div', { style: { display: 'contents' } },
-    h('div', { class: 'bar' }, h('button', { class: 'bar__side', text: '닫기', onclick: () => go(`/book/${bookId}/${me.id}/${dowOf(today())}`) }), title, h('div', { class: 'bar__side' })), stack, foot);
+    h('div', { class: 'bar' }, h('div', { class: 'bar__side' }), title, h('div', { class: 'bar__side bar__side--r' }, h('button', { class: 'xbtn', 'aria-label': '닫기', text: '×', onclick: () => go(from || `/book/${bookId}/${me.id}/${dowOf(today())}`) }))), stack, foot);
   const ret = { el, async poll() { if (busy || document.activeElement === ps) return; const n = await api.pending(bookId); if (n.map((x) => x.id).join() !== list.map((x) => x.id).join()) { list = n; paint(); } } };
   paint(); return ret;
 }

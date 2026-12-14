@@ -16,6 +16,8 @@ const ROUTES = [
   [/^\/?$/, () => import('./screens/shelf.js'), true],
 ];
 let cur = null, pollT = null, seq = 0;
+// 뒤로·닫기 규칙(12/15 UX 회의): 브라우저 history.back 대신 '방금 있던 앱 안 화면'(from)으로. 없으면(링크로 바로 옴) 화면마다 정한 곳으로.
+let hereFull = null, fromFull = null;
 
 function parseHash() {
   const raw = location.hash.replace(/^#/, '') || '/', [path, qs] = raw.split('?');
@@ -30,13 +32,16 @@ async function render() {
   const screen = $('#screen'); screen.className = 'screen';
   screen.replaceChildren(h('div', { class: 'spin', role: 'progressbar', 'aria-label': '불러오는 중' }));
   const { path, q } = parseHash();
+  const full = location.hash.replace(/^#/, '') || '/';
+  if (full !== hereFull) { fromFull = hereFull; hereFull = full; }
+  const from = fromFull && !/^\/(start|ad\/)/.test(fromFull) ? fromFull : null;
   const r = ROUTES.find(([re]) => re.test(path)) || ROUTES.at(-1);
   try {
     const me = await api.session();
     if (r[2] && !me) { sessionStorage.setItem('ilgi:return', location.hash); return go('/start', true); }
     const mod = await r[1]();
     const params = (path.match(r[0]) || []).slice(1).map(decodeURIComponent);
-    const view = await mod.mount({ me, params, q, go, api, offline, path });
+    const view = await mod.mount({ me, params, q, go, api, offline, path, from });
     if (my !== seq) { view?.dispose?.(); return; }
     cur = view; screen.replaceChildren(view.el);
     view.after?.();

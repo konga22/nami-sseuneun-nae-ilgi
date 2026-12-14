@@ -2,7 +2,7 @@
 import { h, writable, datesOf, ym, dowOf, dateLabel, monthNum, dayNum, DOW, today } from '../util.js';
 import { toast, askIdentity, errMsg } from '../ui.js';
 
-export async function mount({ me, params, q, go, api, path }) {
+export async function mount({ me, params, q, go, api, path, from }) {
   if (me && me.sample) { toast('예시 다이어리는 구경만 돼요'); go('/', true); return { el: h('div') }; }
   const viaLink = path.startsWith('/join/');
   let bookId, ownerId, date, book, teaser = [], code = null;
@@ -85,7 +85,7 @@ export async function mount({ me, params, q, go, api, path }) {
   };
 
   const el = h('div', { style: { display: 'contents' } },
-    h('div', { class: 'bar' }, h('button', { class: 'bar__side', text: viaLink && !me ? '' : '닫기', onclick: () => history.length > 1 ? history.back() : go('/') }), h('div', { class: 'bar__title', style: { fontSize: '13px', color: 'var(--sub)', fontFamily: 'var(--f-sans)', fontWeight: 500 }, text: book.name }), h('div', { class: 'bar__side' })),
+    h('div', { class: 'bar' }, h('div', { class: 'bar__side' }), h('div', { class: 'bar__title', style: { fontSize: '13px', color: 'var(--sub)', fontFamily: 'var(--f-sans)', fontWeight: 500 }, text: book.name }), h('div', { class: 'bar__side bar__side--r' }, viaLink && !me ? null : h('button', { class: 'xbtn', 'aria-label': '닫기', text: '×', onclick: () => go(from || (me && book.members.some((m) => m.id === me.id) ? `/book/${bookId}/${ownerId}/${dowOf(today())}` : '/')) }))),
     modes, past, h('h1', { class: 'write-title', text: `${owner}의 ${dateLabel(date)}` }), note, modeNote, pickBox, file,
     h('div', { class: 'say' }, ta, count), swRow, chips, h('div', { style: { flex: 1 } }), h('div', { class: 'foot' }, send));
   refresh();

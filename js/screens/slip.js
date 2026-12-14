@@ -1,12 +1,12 @@
 // 일기 한 칸 크게 보기.
-import { h, dateLabel, today, iga } from '../util.js';
+import { h, dateLabel, today, iga, dowOf } from '../util.js';
 import { share, joinLink } from '../ui.js';
 
-export async function mount({ me, params, go, api }) {
+export async function mount({ me, params, go, api, from }) {
   const s = await api.slip(params[0]), book = await api.getBook(s.bookId);
   const owner = book.members.find((m) => m.id === s.ownerId)?.name || '';
   const el = h('div', { style: { display: 'contents' } },
-    h('div', { class: 'bar' }, h('button', { class: 'bar__side', text: '닫기', onclick: () => history.length > 1 ? history.back() : go('/') }),
+    h('div', { class: 'bar' }, h('div', { class: 'bar__side' }, h('button', { class: 'backbtn', 'aria-label': '뒤로', text: '‹', onclick: () => go(from || `/book/${s.bookId}/${s.ownerId}/${dowOf(s.date)}`) })),
       h('div', { class: 'bar__title', style: { fontSize: '17px' } }, `${owner}의 ${dateLabel(s.date)}`, h('small', { text: s.anon && !s.authorId ? '익명이 썼어요' : `${s.authorName}${iga(s.authorName)} 썼어요` })), h('div', { class: 'bar__side' })),
     s.hasPhoto ? h('div', { class: `big-photo${s.locked ? ' lock' : ''}` }, h('img', { class: 'pic', src: s.photo || s.thumb, alt: '' }), s.locked ? h('span', { class: 'secret-mark', text: '비밀!' }) : null) : null,
     h('div', { class: `said${s.locked ? ' lock' : ''}` },

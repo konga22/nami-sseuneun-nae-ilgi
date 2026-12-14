@@ -235,3 +235,16 @@ img[src*="paint-"] { image-rendering: auto; }
 /* 예시(구경) 계정 안내 */
 .ro { display: flex; flex-direction: column; gap: var(--s2); }
 .ro__note { margin: 0; text-align: center; font-family: var(--f-hand, 'Nanum Pen Script', cursive); font-size: 20px; color: var(--pencil); }
+
+/* ---- 12/15 뒤로·메뉴 정리(UX 회의 012): ‹ 뒤로는 왼쪽, × 닫기는 오른쪽, 44px 엄지 칸 ---- */
+.backbtn, .xbtn, .morebtn { width: 44px; height: 44px; display: inline-grid; place-items: center; font-size: 30px; line-height: 1; color: var(--ink); margin: 0 -10px; font-family: var(--f-sans); font-weight: 400; }
+.xbtn { font-size: 28px; }
+.morebtn { font-size: 22px; letter-spacing: 1px; }
+.bar__side--r .morebtn { margin-right: -12px; }
+.selrow { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 4px var(--edge); min-height: 40px; border-bottom: 1px solid var(--line); }
+.whobtn { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: var(--ink); padding: 8px 0; }
+.whobtn i { font-style: normal; font-size: 11px; color: var(--sub); }
+.monthnav { display: flex; align-items: center; }
+.monthnav button { min-width: 36px; height: 36px; font-size: 20px; color: var(--ink); }
+.monthnav button[disabled] { color: var(--line); }
+.monthnav .mlabel { font-size: 15px; font-weight: 700; padding: 0 4px; }

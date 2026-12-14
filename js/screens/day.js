@@ -20,10 +20,10 @@ export async function mount({ me, params, q, go, api }) {
   const pasted = sessionStorage.getItem('ilgi:pasted'); sessionStorage.removeItem('ilgi:pasted');
   let pastedPending = pasted;
 
-  const barEl = h('div', { class: 'bar' }), people = h('div', { class: 'people' }), days = h('div', { class: 'days', role: 'tablist' });
+  const barEl = h('div', { class: 'bar' }), selRow = h('div', { class: 'selrow' }), people = h('div', { class: 'people' }), days = h('div', { class: 'days', role: 'tablist' });
   const page = h('div', { class: 'page' }), banner = h('div'), foot = h('div', { class: 'foot' });
   const colophon = h('div', { class: 'colophon' });
-  const root = h('div', { style: { display: 'contents' } }, barEl, people, banner, days, page, colophon, foot);
+  const root = h('div', { style: { display: 'contents' } }, barEl, selRow, people, banner, days, page, colophon, foot);
 
   const pencilSheet = (date) => sheet((b, close) => {
     const cur = data.pencils.find((p) => p.date === date);
@@ -39,17 +39,25 @@ export async function mount({ me, params, q, go, api }) {
       h('div', { class: 'opts' },
         h('button', { class: 'opt', text: '초대 링크 보내기', onclick: async () => { close(); await share(`"${book.name}" 다이어리에 들어와서 내 일기를 써 줘!`, joinLink(book.code, me.id, T)); } }),
         h('button', { class: 'opt', onclick: async () => { try { book = await api.newCode(bookId); close(); toast('링크를 새로 만들었어요. 전 링크는 닫혔어요'); } catch (e) { toast(errMsg(e)); } } }, '링크 새로 만들기', h('small', { text: '퍼진 링크를 막아요' })),
-        h('button', { class: 'opt', disabled: isAnon || book.anon, onclick: async () => { try { book = await api.anonDay(bookId); close(); await refresh(true); toast('오늘 하루, 써 준 글은 이름 없이 붙어요'); } catch (e) { toast(errMsg(e)); } } }, isAnon ? '오늘은 익명 데이예요' : '오늘 하루 익명 데이 켜기', h('small', { text: book.anon ? '이 다이어리는 늘 익명' : '일주일에 한 번' })),
-        h('button', { class: 'opt', text: '책장으로', onclick: () => { close(); go('/'); } })));
+        h('button', { class: 'opt', disabled: isAnon || book.anon, onclick: async () => { try { book = await api.anonDay(bookId); close(); await refresh(true); toast('오늘 하루, 써 준 글은 이름 없이 붙어요'); } catch (e) { toast(errMsg(e)); } } }, isAnon ? '오늘은 익명 데이예요' : '오늘 하루 익명 데이 켜기', h('small', { text: book.anon ? '이 다이어리는 늘 익명' : '일주일에 한 번' }))));
   });
   const months = () => pick('어느 달을 펼칠까요?', Array.from({ length: 6 }, (_, i) => { const m = addMonths(ym(T), -i); return { label: `${+m.slice(5)}월`, sub: i ? '' : '이번 달', value: m }; })).then((m) => { if (m) go(`/book/${bookId}/${ownerId}/${dow}${m === ym(T) ? '' : `?m=${m}`}`); });
 
   const barTitle = () => `${ownerName()}의 ${monthNum(month + '-01')}월 · ${DOW[dow]}요일`;
+  // 위 두 줄(12/15 UX 회의): 1층 = ‹ 책장 · 책 이름(글자) · 카드 · ⋯(초대·링크·익명 데이), 2층 = 사람 바꾸기 ▾ · ‹ 달 ›. 숨은 동작 없음.
+  const pageUrl = (who, m) => `/book/${bookId}/${who}/${dow}${m === ym(T) ? '' : `?m=${m}`}`;
+  const oldest = addMonths(ym(T), -5);
   function paintBar() {
     barEl.replaceChildren(
-      h('div', { class: 'bar__side' }, h('button', { text: book.name, onclick: menu, style: { maxWidth: '84px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } })),
-      h('button', { class: 'bar__title', 'aria-expanded': peopleOpen, onclick: () => { peopleOpen = !peopleOpen; paintPeople(); }, style: barTitle().length > 12 ? { fontSize: '16px' } : null, text: barTitle() }),
-      h('div', { class: 'bar__side bar__side--r' }, h('button', { text: '달', 'aria-label': '다른 달 펼치기', onclick: months }), h('button', { text: '카드', 'aria-label': '9:16 카드 만들기', onclick: () => go(`/card/day/${bookId}.${ownerId}.${dow}.${month}`) })));
+      h('div', { class: 'bar__side' }, h('button', { class: 'backbtn', 'aria-label': '책장으로', text: '‹', onclick: () => go('/') })),
+      h('div', { class: 'bar__title', style: book.name.length > 9 ? { fontSize: '16px' } : null, text: book.name }),
+      h('div', { class: 'bar__side bar__side--r' }, h('button', { text: '카드', 'aria-label': '9:16 카드 만들기', onclick: () => go(`/card/day/${bookId}.${ownerId}.${dow}.${month}`) }), h('button', { class: 'morebtn', 'aria-label': '다이어리 메뉴', text: '⋯', onclick: menu })));
+    selRow.replaceChildren(
+      h('button', { class: 'whobtn', 'aria-expanded': peopleOpen, 'aria-label': '누구의 면을 볼지 고르기', onclick: () => { peopleOpen = !peopleOpen; paintPeople(); } }, `${ownerName()}${ownerId === me.id ? ' (나)' : ''}의 면`, h('i', { text: peopleOpen ? '▴' : '▾' })),
+      h('div', { class: 'monthnav' },
+        h('button', { 'aria-label': '지난달', text: '‹', disabled: month <= oldest, onclick: () => go(pageUrl(ownerId, addMonths(month, -1))) }),
+        h('button', { class: 'mlabel', 'aria-label': '다른 달 고르기', text: `${monthNum(month + '-01')}월`, onclick: months }),
+        h('button', { 'aria-label': '다음 달', text: '›', disabled: month >= ym(T), onclick: () => go(pageUrl(ownerId, addMonths(month, 1))) })));
   }
   function paintPeople() {
     people.style.display = peopleOpen ? '' : 'none';

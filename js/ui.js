@@ -129,3 +129,9 @@ export function tour() {
     paint();
   });
 }
+
+// 예시(구경) 계정이면 쓰기 단추 대신 보이는 안내. 눌러서 나가면 시작 화면에서 내 다이어리를 만든다.
+export function sampleNote(go) {
+  return h('div', { class: 'ro' }, h('p', { class: 'ro__note', text: '예시 다이어리는 구경만 돼요.' }),
+    h('button', { class: 'big', text: '내 다이어리 시작하기', onclick: async () => { await api.logout(); go('/start', true); } }));
+}

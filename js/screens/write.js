@@ -3,6 +3,7 @@ import { h, writable, datesOf, ym, dowOf, dateLabel, monthNum, dayNum, DOW, toda
 import { toast, askIdentity, errMsg } from '../ui.js';
 
 export async function mount({ me, params, q, go, api, path }) {
+  if (me && me.sample) { toast('예시 다이어리는 구경만 돼요'); go('/', true); return { el: h('div') }; }
   const viaLink = path.startsWith('/join/');
   let bookId, ownerId, date, book, teaser = [], code = null;
   if (viaLink) {

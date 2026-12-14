@@ -231,3 +231,7 @@ img[src*="paint-"] { image-rendering: auto; }
 .count { padding: 0 14px 6px 0; }
 /* 다이어리 면: 왼쪽 제본 음영 */
 .page { box-shadow: inset 10px 0 10px -10px rgba(35, 33, 30, .16); }
+
+/* 예시(구경) 계정 안내 */
+.ro { display: flex; flex-direction: column; gap: var(--s2); }
+.ro__note { margin: 0; text-align: center; font-family: var(--f-hand, 'Nanum Pen Script', cursive); font-size: 20px; color: var(--pencil); }

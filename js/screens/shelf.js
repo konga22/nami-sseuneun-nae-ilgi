@@ -1,12 +1,12 @@
 // 책장(홈): 무리마다 다이어리 한 권. 누를 것은 책과 아래 큰 버튼 하나.
 import { h, today, ym, monthNum, dowOf, dateLabel } from '../util.js';
-import { sheet, pick, toast, share, joinLink, errMsg, tour, tourSeen } from '../ui.js';
+import { sheet, pick, toast, share, joinLink, errMsg, tour, tourSeen, sampleNote } from '../ui.js';
 import { loadPair } from '../pair.js';
 
 export async function mount({ me, go, api }) {
   document.getElementById('screen')?.classList.add('shelfbg');
   let books = await api.listBooks(), last = '', pairs = [];
-  const loadPairs = async () => (await Promise.all(books.map(async (b) => [b, await loadPair(api, b.id)]))).filter(([, p]) => p && !p.done);   // 오늘 아직 안 써 준 짝이 있는 다이어리
+  const loadPairs = async () => me.sample ? [] : (await Promise.all(books.map(async (b) => [b, await loadPair(api, b.id)]))).filter(([, p]) => p && !p.done);   // 오늘 아직 안 써 준 짝이 있는 다이어리
   pairs = await loadPairs();
   const band = h('div', { style: { display: 'contents' } });
   const paintBand = () => { const first = pairs[0]; band.replaceChildren(...(first ? [h('button', { class: 'pairband', onclick: () => go(`/write/${first[0].id}/${first[1].pair.id}/${today()}`) }, h('span', { text: `오늘의 짝: ${first[0].name} · ${first[1].pair.name}` }), h('b', { text: '써 주기' }))] : [])); };
@@ -50,7 +50,8 @@ export async function mount({ me, go, api }) {
       b.pending ? h('span', { class: 'ribbon', text: b.pending, 'aria-label': `책갈피 ${b.pending}장` }) : null,
       h('span', { class: 'book__label', text: b.name }), h('span', { class: 'book__meta', text: `${monthNum(today())}월 · ${b.cells}칸` })))
       : [h('div', { class: 'empty' }, h('div', { class: 'cover-mini', 'aria-hidden': 'true' }, h('span', { text: '비어 있어요' })), h('p', { text: '아직 꽂힌 다이어리가 없어요.' }), h('p', { text: '친구들과 쓸 첫 권을 만들어 보세요.' }))]));
-    if (books.length) grid.append(h('button', { class: 'slot', onclick: newBook, 'aria-label': '새 다이어리 만들기' }, h('b', { text: '+' }), '새 다이어리'));
+    if (books.length && !me.sample) grid.append(h('button', { class: 'slot', onclick: newBook, 'aria-label': '새 다이어리 만들기' }, h('b', { text: '+' }), '새 다이어리'));
+    if (me.sample) { foot.replaceChildren(sampleNote(go)); return; }
     foot.replaceChildren(books.length && !ownBook
       ? h('button', { class: 'big big--line', text: '나도 내 일기 부탁하기', onclick: ask })
       : books.length ? h('button', { class: 'big big--line', text: '오늘 내 일기 부탁하기', onclick: ask }) : h('button', { class: 'big', text: '새 다이어리 만들기', onclick: newBook }));

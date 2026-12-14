@@ -43,7 +43,7 @@ export function createRemote(config) {
       const r = await rpc('ilgi_login', { p_name: n, p_pin: pin }, { auth: false });
       if (r.err === 'locked') throw err('locked', `잠시 막혔어요. ${r.minutes || 5}분 뒤에 다시 해 주세요.`);
       if (r.err) throw err('bad', '이름이나 숫자가 달라요.');
-      localStorage.setItem(TK, r.token); meCache = { id: r.id, name: r.name }; meAt = Date.now(); return meCache;
+      localStorage.setItem(TK, r.token); meCache = { id: r.id, name: r.name, sample: !!r.sample }; meAt = Date.now(); return meCache;
     },
     async logout() { try { await rpc('ilgi_logout'); } catch { /* 이미 끊김 */ } localStorage.removeItem(TK); meCache = null; },
 

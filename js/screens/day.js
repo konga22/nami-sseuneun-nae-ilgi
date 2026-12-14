@@ -9,7 +9,7 @@ const TILT = [-2.5, 1.8, -1.2, 2.2, -0.8];
 const DUMMY = '오늘은 하루 종일 비가 와서 괜히 마음이 느긋했고 저녁엔 오랜만에 따뜻한 국물이 먹고 싶어졌다 ';
 
 export async function mount({ me, params, q, go, api }) {
-  const [bookId, ownerId] = params; let dow = +params[2]; const month = q.get('m') || ym(today());
+  const [bookId, ownerId] = params; let dow = +params[2]; const qm = q.get('m') || '', month = /^\d{4}-(0[1-9]|1[0-2])$/.test(qm) && qm <= ym(today()) ? qm : ym(today());   // 이상한 달·앞으로 올 달 주소는 이번 달로
   let book = await api.getBook(bookId);
   if (!book.members.some((m) => m.id === ownerId)) { toast('이 다이어리에 없는 사람이에요'); go('/', true); return { el: h('div') }; }
   let data = await api.getPage(bookId, ownerId, month), last = '', peopleOpen = false;

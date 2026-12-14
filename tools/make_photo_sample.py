@@ -34,7 +34,7 @@ for n, (bk, owner, author, day) in sorted(MAP.items()):
     where = f"book_id = (select id from ilgi_books where name = $q${bk}$q$ and is_sample) and owner_id = (select id from ilgi_users where name = $q${owner}$q$ and is_sample) and author_id = (select id from ilgi_users where name = $q${author}$q$ and is_sample) and day = date '{day}'"
     out.append(f"  update ilgi_slips set photo = 'assets/photos/s{n:02d}.jpg', thumb = 'assets/photos/s{n:02d}_t.jpg', blur = $q${blur}$q$ where {where};")
 # 나머지 예시 글은 사진을 뗀다(본문이 있는 글만. 사진만 올린 글은 그대로 둔다).
-out.append("  update ilgi_slips set photo = null, thumb = null, blur = null where photo like 'data:image/svg+xml%' and char_length(body) >= 10;")
+out.append("  update ilgi_slips set photo = null, thumb = null, blur = null where photo like 'data:image/svg+xml%' and char_length(body) >= 10 and book_id in (select id from ilgi_books where is_sample);")
 out.append("end $p$;")
 dst = root / 'supabase/migrations/20261214140000_ilgi_sample_photos.sql'
 dst.write_text('\n'.join(out) + '\n', encoding='utf-8')

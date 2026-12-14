@@ -1,6 +1,6 @@
 // 시연용 가짜 데이터(?demo=1): 무리 2개, 사람 4명, 잉크 날·연필 날·비밀 칸·익명 칸·책갈피가 섞인 한 달 반.
 import { today, parse, ymd, datesOf, addMonths, ym, rid } from './util.js';
-import { fakePhoto, fakeBlur } from './photos.js';
+import { fakePhoto, fakeThumb, fakeBlur } from './photos.js';
 
 const TEXT = [
   '점심에 먹은 떡볶이가 너무 매워서 우는 줄 알았다. 그래도 끝까지 다 먹음.',
@@ -39,12 +39,12 @@ export function seedData(hash) {
       const r = R();
       if (r < 0.5) {
         const a = others[Math.floor(R() * others.length)], withPhoto = R() < 0.7, k = pi++;
-        slips.push({ id: rid(), bookId: b.id, ownerId: owner, authorId: a, date: d, text: TEXT[k % TEXT.length], photo: withPhoto ? fakePhoto(k) : '', thumb: withPhoto ? fakePhoto(k) : '', blur: withPhoto ? fakeBlur(k) : '', secret: false, secretTo: null, anon: b.anon, status: 'pasted', ps: R() < 0.7 ? PS[k % PS.length] : '', createdAt: parse(d).getTime() + 7e7 });
+        slips.push({ id: rid(), bookId: b.id, ownerId: owner, authorId: a, date: d, text: TEXT[k % TEXT.length], photo: withPhoto ? fakePhoto(k) : '', thumb: withPhoto ? fakeThumb(k) : '', blur: withPhoto ? fakeBlur(k) : '', secret: false, secretTo: null, anon: b.anon, status: 'pasted', ps: R() < 0.7 ? PS[k % PS.length] : '', createdAt: parse(d).getTime() + 7e7 });
       } else if (r < 0.62) pencils.push({ id: rid(), bookId: b.id, ownerId: owner, date: d, text: PEN[Math.floor(R() * PEN.length)] });
     }
   }
   const past = (n) => { const d = parse(now); d.setDate(d.getDate() - n); return ymd(d); };
-  const ph = (k) => ({ photo: fakePhoto(k), thumb: fakePhoto(k), blur: fakeBlur(k) });
+  const ph = (k) => ({ photo: fakePhoto(k), thumb: fakeThumb(k), blur: fakeBlur(k) });
   const drop = (b, o, d) => { for (const arr of [slips, pencils]) for (let i = arr.length - 1; i >= 0; i--) if (arr[i].bookId === b && arr[i].ownerId === o && arr[i].date === d) arr.splice(i, 1); };
   // 비밀 칸: 하윤 면(민수가 준호에게만), 지수 면(하윤이 지수에게만)
   drop('b-friends', U.하윤.id, past(1)); drop('b-friends', U.지수.id, past(2));

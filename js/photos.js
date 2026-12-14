@@ -5,7 +5,9 @@ const SCENES = [
 ];
 const svgUrl = (s) => 'data:image/svg+xml;utf8,' + encodeURIComponent(s);
 // 시연 사진: 그림판으로 그린 그림 8장(assets/img/paint-demo-01~08.png)
-export function fakePhoto(i) { return `assets/img/paint-demo-0${(i % 8) + 1}.png`; }
+// redesign: 진짜 같은 사진(assets/photos/s01~)이 온 만큼 먼저 돌려 쓰고, 모자라면 그림판 그림으로 채운다(깨진 그림이 안 뜨게). 사진이 오면 REAL 숫자만 올린다.
+const REAL = 4;
+export function fakePhoto(i) { return i % 8 < REAL ? `assets/photos/s0${(i % 8) + 1}.jpg` : `assets/img/paint-demo-0${(i % 8) + 1}.png`; }
 export function fakeBlur(i) {
   const [sky, hill, sun] = SCENES[i % SCENES.length];
   return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="50" viewBox="0 0 40 50" preserveAspectRatio="none"><rect width="40" height="50" fill="${sky}"/><circle cx="14" cy="14" r="9" fill="${sun}"/><rect y="30" width="40" height="20" fill="${hill}"/></svg>`);

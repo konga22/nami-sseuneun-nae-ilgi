@@ -147,7 +147,7 @@ export async function mountShelf3D(stage, { books, sample, month, onOpen, onNew 
   const MAXR = THREE.MathUtils.degToRad(28);
   function bindHand(btn, it) {
     let x0 = 0, drag = false, down = false, eat = false;
-    btn.addEventListener('pointerdown', (e) => { down = true; drag = false; x0 = e.clientX; btn.setPointerCapture?.(e.pointerId); });
+    btn.addEventListener('pointerdown', (e) => { down = true; drag = false; x0 = e.clientX; try { btn.setPointerCapture(e.pointerId); } catch { /* 이미 끝난 손가락 */ } });
     btn.addEventListener('pointermove', (e) => {
       if (!down) { if (e.pointerType === 'mouse') { it.tg.ly = 6 * (W / 375); kick(); } return; }
       const dx = e.clientX - x0;

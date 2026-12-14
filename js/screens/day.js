@@ -1,7 +1,7 @@
 // 요일 면: 한 면 = 그달의 한 요일, 칸 = 1~5주차. 이 앱의 중심 화면.
 import { h, put, iga, writable, DOW, today, datesOf, monthNum, dayNum, dowOf, ym, addMonths, reduced, sleep } from '../util.js';
 import { config } from '../config.js';
-import { sheet, pick, toast, share, joinLink, errMsg } from '../ui.js';
+import { sheet, pick, toast, share, joinLink, errMsg, sampleNote } from '../ui.js';
 import { loadPair, whoSheet } from '../pair.js';
 
 const seenKey = (id) => `ilgi:seen:${id}`;
@@ -116,6 +116,7 @@ export async function mount({ me, params, q, go, api }) {
   function paintFoot() {
     const a = ackSlip(), hour = new Date().getHours();
     banner.replaceChildren();
+    if (me.sample) { foot.replaceChildren(sampleNote(go)); return; }
     if (a) banner.append(h('div', { class: 'banner' }, h('b', { text: `${ownerName()}${iga(ownerName())} 추신을 달았어요` }), ` — "${a.ps}"`));
     let btn, extra = null;
     const pair = mine && pairInfo?.pair, ask = () => whoSheet({ bookId, info: pairInfo, go });

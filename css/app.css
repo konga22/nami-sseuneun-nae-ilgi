@@ -441,3 +441,7 @@ img[src*="paint-"] { image-rendering: pixelated; }
 .tour__dots { display: flex; justify-content: center; gap: 8px; padding: var(--s3) 0; }
 .tour__dots i { width: 10px; height: 10px; border: 2px solid #000; background: #fff; }
 .tour__dots i.on { background: var(--accent); }
+
+/* 예시(구경) 계정 안내 */
+.ro { display: flex; flex-direction: column; gap: var(--s2); }
+.ro__note { margin: 0; text-align: center; font-size: 14px; }

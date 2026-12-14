@@ -1,0 +1,187 @@
+diff --git a/css/app.css b/css/app.css
+index bdecd85..2449892 100644
+--- a/css/app.css
++++ b/css/app.css
+@@ -441,3 +441,7 @@ img[src*="paint-"] { image-rendering: pixelated; }
+ .tour__dots { display: flex; justify-content: center; gap: 8px; padding: var(--s3) 0; }
+ .tour__dots i { width: 10px; height: 10px; border: 2px solid #000; background: #fff; }
+ .tour__dots i.on { background: var(--accent); }
++
++/* 예시(구경) 계정 안내 */
++.ro { display: flex; flex-direction: column; gap: var(--s2); }
++.ro__note { margin: 0; text-align: center; font-size: 14px; }
+diff --git a/js/remote.js b/js/remote.js
+index b76fe68..2486688 100644
+--- a/js/remote.js
++++ b/js/remote.js
+@@ -43,7 +43,7 @@ export function createRemote(config) {
+       const r = await rpc('ilgi_login', { p_name: n, p_pin: pin }, { auth: false });
+       if (r.err === 'locked') throw err('locked', `잠시 막혔어요. ${r.minutes || 5}분 뒤에 다시 해 주세요.`);
+       if (r.err) throw err('bad', '이름이나 숫자가 달라요.');
+-      localStorage.setItem(TK, r.token); meCache = { id: r.id, name: r.name }; meAt = Date.now(); return meCache;
++      localStorage.setItem(TK, r.token); meCache = { id: r.id, name: r.name, sample: !!r.sample }; meAt = Date.now(); return meCache;
+     },
+     async logout() { try { await rpc('ilgi_logout'); } catch { /* 이미 끊김 */ } localStorage.removeItem(TK); meCache = null; },
+ 
+diff --git a/js/screens/day.js b/js/screens/day.js
+index dd772f7..b020887 100644
+--- a/js/screens/day.js
++++ b/js/screens/day.js
+@@ -1,7 +1,7 @@
+ // 요일 면: 한 면 = 그달의 한 요일, 칸 = 1~5주차. 이 앱의 중심 화면.
+ import { h, put, iga, writable, DOW, today, datesOf, monthNum, dayNum, dowOf, ym, addMonths, reduced, sleep } from '../util.js';
+ import { config } from '../config.js';
+-import { sheet, pick, toast, share, joinLink, errMsg } from '../ui.js';
++import { sheet, pick, toast, share, joinLink, errMsg, sampleNote } from '../ui.js';
+ import { loadPair, whoSheet } from '../pair.js';
+ 
+ const seenKey = (id) => `ilgi:seen:${id}`;
+@@ -116,6 +116,7 @@ export async function mount({ me, params, q, go, api }) {
+   function paintFoot() {
+     const a = ackSlip(), hour = new Date().getHours();
+     banner.replaceChildren();
++    if (me.sample) { foot.replaceChildren(sampleNote(go)); return; }
+     if (a) banner.append(h('div', { class: 'banner' }, h('b', { text: `${ownerName()}${iga(ownerName())} 추신을 달았어요` }), ` — "${a.ps}"`));
+     let btn, extra = null;
+     const pair = mine && pairInfo?.pair, ask = () => whoSheet({ bookId, info: pairInfo, go });
+diff --git a/js/screens/shelf.js b/js/screens/shelf.js
+index 69b7f65..27b3e47 100644
+--- a/js/screens/shelf.js
++++ b/js/screens/shelf.js
+@@ -1,12 +1,12 @@
+ // 책장(홈): 무리마다 다이어리 한 권. 누를 것은 책과 아래 큰 버튼 하나.
+ import { h, today, ym, monthNum, dowOf } from '../util.js';
+-import { sheet, pick, toast, share, joinLink, errMsg, tour, tourSeen } from '../ui.js';
++import { sheet, pick, toast, share, joinLink, errMsg, tour, tourSeen, sampleNote } from '../ui.js';
+ import { loadPair } from '../pair.js';
+ 
+ export async function mount({ me, go, api }) {
+   document.getElementById('screen')?.classList.add('shelfbg');
+   let books = await api.listBooks(), last = '', pairs = [];
+-  const loadPairs = async () => (await Promise.all(books.map(async (b) => [b, await loadPair(api, b.id)]))).filter(([, p]) => p && !p.done);   // 오늘 아직 안 써 준 짝이 있는 다이어리
++  const loadPairs = async () => me.sample ? [] : (await Promise.all(books.map(async (b) => [b, await loadPair(api, b.id)]))).filter(([, p]) => p && !p.done);   // 오늘 아직 안 써 준 짝이 있는 다이어리
+   pairs = await loadPairs();
+   const band = h('div', { style: { display: 'contents' } });
+   const paintBand = () => { const first = pairs[0]; band.replaceChildren(...(first ? [h('button', { class: 'pairband', onclick: () => go(`/write/${first[0].id}/${first[1].pair.id}/${today()}`) }, h('span', { text: `오늘의 짝: ${first[0].name} · ${first[1].pair.name}` }), h('b', { text: '써 주기' }))] : [])); };
+@@ -41,7 +41,8 @@ export async function mount({ me, go, api }) {
+       b.pending ? h('span', { class: 'ribbon', text: b.pending, 'aria-label': `책갈피 ${b.pending}장` }) : null,
+       h('span', { class: 'book__label', text: b.name }), h('span', { class: 'book__meta', text: `${monthNum(today())}월 · ${b.cells}칸` })))
+       : [h('div', { class: 'empty' }, h('img', { class: 'hero', src: 'assets/img/paint-empty.png', alt: '', onerror() { this.replaceWith(h('div', { class: 'cover-mini', 'aria-hidden': 'true' }, h('span', { text: '비어 있어요' }))); } }), h('p', { text: '아직 꽂힌 다이어리가 없어요.' }), h('p', { text: '친구들과 쓸 첫 권을 만들어 보세요.' }))]));
+-    if (books.length) grid.append(h('button', { class: 'slot', onclick: newBook, 'aria-label': '새 다이어리 만들기' }, h('b', { text: '+' }), '새 다이어리'));
++    if (books.length && !me.sample) grid.append(h('button', { class: 'slot', onclick: newBook, 'aria-label': '새 다이어리 만들기' }, h('b', { text: '+' }), '새 다이어리'));
++    if (me.sample) { foot.replaceChildren(sampleNote(go)); return; }
+     foot.replaceChildren(books.length && !ownBook
+       ? h('button', { class: 'big big--line', text: '나도 내 일기 부탁하기', onclick: ask })
+       : books.length ? h('button', { class: 'big big--line', text: '오늘 내 일기 부탁하기', onclick: ask }) : h('button', { class: 'big', text: '새 다이어리 만들기', onclick: newBook }));
+diff --git a/js/screens/start.js b/js/screens/start.js
+index adb672b..3dc4d43 100644
+--- a/js/screens/start.js
++++ b/js/screens/start.js
+@@ -1,6 +1,6 @@
+ // 처음 연 사람: 이름 → 숫자 4자리 → 책장. 전에 쓰던 이름으로 다시 들어오기.
+ import { h } from '../util.js';
+-import { askIdentity } from '../ui.js';
++import { askIdentity, toast } from '../ui.js';
+ import { flags } from '../api.js';
+ 
+ export async function mount({ go, api, offline }) {
+@@ -8,6 +8,11 @@ export async function mount({ go, api, offline }) {
+   if (await api.session()) { back(); return { el: h('div') }; }
+   const begin = async (mode) => { const u = await askIdentity(mode); if (u) back(); };
+   const demo = flags.demo ? h('button', { class: 'link', text: '시연 계정(지수)으로 들어가기', onclick: async () => { await api.login('지수', '1234'); back(); } }) : null;
++  // 서버 모드: 예시 다이어리(목데이터) 구경. 예시 계정(지수)으로 들어가 책 3권을 둘러본다. 지우려면 계정 창에서 나가기.
++  const peek = !flags.demo && !offline ? h('button', { class: 'link', text: '예시 다이어리 구경하기', onclick: async (e) => {
++    const b = e.currentTarget; b.disabled = true; b.textContent = '여는 중…';
++    try { await api.login('지수', '1214'); back(); } catch (x) { b.disabled = false; b.textContent = '예시 다이어리 구경하기'; toast(x && x.message || '예시를 못 열었어요. 잠시 뒤 다시 해 주세요.'); }
++  } }) : null;
+   const el = h('div', { style: { display: 'contents' } },
+     h('div', { class: 'center' },
+       h('div', { class: 'hero-wrap' },
+@@ -17,6 +22,6 @@ export async function mount({ go, api, offline }) {
+         h('p', { text: '내 하루를 친구가 대신 써 줘요.' }),
+         h('p', { text: '나는 맨 아래 한 줄, P.S.만 달아요.' }),
+         offline ? h('p', { text: '서버를 못 찾아 이 기기에서만 저장돼요.', style: { color: 'var(--accent-down)', fontSize: '13px' } }) : null)),
+-    h('div', { class: 'foot' }, h('button', { class: 'big', text: '시작하기', onclick: () => begin('signup') }), h('button', { class: 'link', text: '전에 쓰던 이름으로 들어가기', onclick: () => begin('login') }), demo));
++    h('div', { class: 'foot' }, h('button', { class: 'big', text: '시작하기', onclick: () => begin('signup') }), h('button', { class: 'link', text: '전에 쓰던 이름으로 들어가기', onclick: () => begin('login') }), peek, demo));
+   return { el };
+ }
+diff --git a/js/screens/write.js b/js/screens/write.js
+index 21f5a75..8f0b681 100644
+--- a/js/screens/write.js
++++ b/js/screens/write.js
+@@ -3,6 +3,7 @@ import { h, writable, datesOf, ym, dowOf, dateLabel, monthNum, dayNum, DOW, toda
+ import { toast, askIdentity, errMsg } from '../ui.js';
+ 
+ export async function mount({ me, params, q, go, api, path }) {
++  if (me && me.sample) { toast('예시 다이어리는 구경만 돼요'); go('/', true); return { el: h('div') }; }
+   const viaLink = path.startsWith('/join/');
+   let bookId, ownerId, date, book, teaser = [], code = null;
+   if (viaLink) {
+diff --git a/js/ui.js b/js/ui.js
+index 4a76742..5d95f8b 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -129,3 +129,9 @@ export function tour() {
+     paint();
+   });
+ }
++
++// 예시(구경) 계정이면 쓰기 단추 대신 보이는 안내. 눌러서 나가면 시작 화면에서 내 다이어리를 만든다.
++export function sampleNote(go) {
++  return h('div', { class: 'ro' }, h('p', { class: 'ro__note', text: '예시 다이어리는 구경만 돼요.' }),
++    h('button', { class: 'big', text: '내 다이어리 시작하기', onclick: async () => { await api.logout(); go('/start', true); } }));
++}
+diff --git a/supabase/migrations/20261214150000_ilgi_sample_readonly.sql b/supabase/migrations/20261214150000_ilgi_sample_readonly.sql
+new file mode 100644
+index 0000000..b7b3190
+--- /dev/null
++++ b/supabase/migrations/20261214150000_ilgi_sample_readonly.sql
+@@ -0,0 +1,48 @@
++-- 예시(is_sample) 계정은 구경만 된다. 예시 사용자로 들어온 세션이 쓰기 RPC(글 쓰기·붙이기·접기·연필·다이어리 만들기·들어가기·초대 링크 바꾸기·익명 데이·...)를 부르면 "예시 다이어리는 구경만 돼요." 오류.
++-- 방법: ilgi_uid() 가 예시 사용자를 알아보면 그 요청(트랜잭션) 안에서만 ilgi.ro 표시를 켜고, 표 쪽 방아쇠가 쓰기를 막는다. 예시 데이터를 넣는 SQL(ilgi_uid를 안 거침)은 영향 없다.
++-- 참고: PIN·이름 바꾸기, 탈퇴 함수는 이 앱에 아직 없다(생기면 같은 방식으로 방아쇠를 달 것). 광고 확인 기록(ilgi_reveals)은 구경용으로 남겨 둔다.
++create or replace function ilgi_uid(p_token text) returns uuid language plpgsql security definer set search_path = public, extensions as $$
++declare u uuid;
++begin
++  select user_id into u from ilgi_sessions where token_hash = encode(digest(coalesce(p_token, ''), 'sha256'), 'hex');
++  if u is null then perform ilgi_err('auth', '다시 들어와 주세요.'); end if;
++  if exists (select 1 from ilgi_users where id = u and is_sample) then perform set_config('ilgi.ro', '1', true); end if;
++  return u;
++end $$;
++
++create or replace function ilgi_ro_guard() returns trigger language plpgsql as $$
++begin
++  if current_setting('ilgi.ro', true) = '1' then perform ilgi_err('sample', '예시 다이어리는 구경만 돼요.'); end if;
++  return coalesce(new, old);
++end $$;
++
++do $t$
++declare t text;
++begin
++  foreach t in array array['ilgi_slips', 'ilgi_pencils', 'ilgi_books', 'ilgi_members', 'ilgi_anon_days'] loop
++    execute format('drop trigger if exists ilgi_ro_guard on %I', t);
++    execute format('create trigger ilgi_ro_guard before insert or update or delete on %I for each row execute function ilgi_ro_guard()', t);
++  end loop;
++end $t$;
++
++-- 앱이 예시 계정인지 알도록 me·login 이 sample 표시를 같이 내린다.
++create or replace function ilgi_me(p_token text) returns jsonb language sql stable security definer set search_path = public, extensions as $$
++  select jsonb_build_object('id', u.id, 'name', u.name, 'sample', u.is_sample) from ilgi_sessions s join ilgi_users u on u.id = s.user_id
++  where s.token_hash = encode(digest(coalesce(p_token, ''), 'sha256'), 'hex') $$;
++
++create or replace function ilgi_login(p_name text, p_pin text) returns jsonb language plpgsql security definer set search_path = public, extensions as $$
++declare k text := lower(trim(coalesce(p_name, ''))); f ilgi_fails; u ilgi_users;
++begin
++  insert into ilgi_fails (name_key) values (k) on conflict do nothing;
++  select * into f from ilgi_fails where name_key = k for update;
++  if f.locked_until is not null and f.locked_until > now() then
++    return jsonb_build_object('err', 'locked', 'minutes', ceil(extract(epoch from (f.locked_until - now())) / 60));
++  end if;
++  select * into u from ilgi_users where lower(name) = k;
++  if u.id is null or u.pin_hash <> crypt(coalesce(p_pin, ''), u.pin_hash) then
++    update ilgi_fails set n = case when n + 1 >= 5 then 0 else n + 1 end, locked_until = case when n + 1 >= 5 then now() + interval '5 minutes' else null end where name_key = k;
++    return jsonb_build_object('err', 'bad');
++  end if;
++  update ilgi_fails set n = 0, locked_until = null where name_key = k;
++  return jsonb_build_object('token', ilgi_new_session(u.id), 'id', u.id, 'name', u.name, 'sample', u.is_sample);
++end $$;

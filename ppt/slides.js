@@ -88,7 +88,7 @@ export const SLIDES = [
   { covers: ['실제 사용 사례'], html: `
     <h2>친구 무리에게 건네기 전에,<br>시험 계정 셋으로 끝까지 써 봤다</h2>
     <div class="rows">
-      <div><span class="k">처음부터 끝까지</span><span class="v">가입, 다이어리 만들기, 링크로 쓰기, 책갈피, P.S., 붙이기, 9:16 카드까지. 친구 글이 주인 화면에 책갈피로 뜨기까지 3.06초</span></div>
+      <div><span class="k">처음부터 끝까지</span><span class="v">가입, 다이어리 만들기, 링크로 쓰기, 책갈피, P.S., 붙이기, 이미지 저장까지. 친구 글이 주인 화면에 책갈피로 뜨기까지 3.06초</span></div>
       <div><span class="k">큰 사진</span><span class="v">4000×3000 사진(5,122KB)이 원본 145KB와 조각 17KB로 줄어 저장됐다. 무료 저장 공간 500MB에 사진 글 약 3,000개</span></div>
       <div><span class="k">아무 데나 누르기</span><span class="v">150번 눌러 오류 0. 엉뚱한 주소 15개를 직접 열어 4건을 고쳤다</span></div>
       <div><span class="k">들은 말로 고친 것</span><span class="v">“배경이 너무 현실적, 빈 공간 크고 딱딱함”이라는 말에 실사 배경을 모두 빼고 흰 둥근 카드와 3D 책장으로 다시 만들었다</span></div>
@@ -97,13 +97,13 @@ export const SLIDES = [
 
   { covers: ['수익 모델'], html: `
     <div class="revtop"><h2>쓰고 읽기는 공짜,<br>‘누가 썼는지’에 광고 5초</h2><div class="money"><div><b>5초</b><span>광고 한 편을 보면 익명 글쓴이가 나에게만</span></div><div><b>주 9.99달러</b><span>NGL ‘누가 보냈는지 힌트’(2022)</span></div><div><b>다음: 책</b><span>한 해 다이어리를 실물 책으로(검증 전)</span></div></div></div>
-    <div class="shots"><figure><img src="img/rev-ilgi-slip.jpg" alt=""><figcaption><b>익명 글</b>아래 ‘누가 썼는지 보기’</figcaption></figure><figure><img src="img/rev-ilgi-ad.jpg" alt=""><figcaption><b>광고 5초</b>지금은 형제 앱 얍 홍보 자리</figcaption></figure><figure><img src="img/rev-ilgi-reveal.jpg" alt=""><figcaption><b>나만 보는 이름</b>다른 사람에게는 계속 익명</figcaption></figure></div>
+    <div class="shots"><figure><img src="img/rev-ilgi-slip.jpg" alt=""><figcaption><b>익명 글</b>사진 아래 ‘누가 썼지? · 광고 5초’</figcaption></figure><figure><img src="img/rev-ilgi-ad.jpg" alt=""><figcaption><b>광고 5초</b>지금은 형제 앱 얍 홍보 자리</figcaption></figure><figure><img src="img/rev-ilgi-reveal.jpg" alt=""><figcaption><b>바로 그 자리에 이름</b>나만 보고, 다른 사람에게는 계속 익명</figcaption></figure></div>
     <p class="note tiny">화면은 지금 배포된 앱(시연 계정). 출처: TechCrunch 2022.7.11·2022.8.4(NGL 힌트 구독과 가짜 메시지 논란). 우리는 진짜 이름만 보여 준다. 먼저 잴 숫자: 익명 글 중 ‘누가 썼는지 보기’를 누른 비율과 광고를 끝까지 본 비율.</p>` },
 
   { covers: ['외부 공개 판단'], html: `
     <h2>링크만 받은 친구도<br>여기까지는 혼자 쓸 수 있다</h2>
     <div class="two">
-      <div class="side on"><h3>링크만으로 되는 것</h3><p>이름과 4자리로 시작, 다이어리 만들기와 링크 초대, 쓰기·책갈피·P.S., 비밀 글, 익명 데이, 9:16 카드</p></div>
+      <div class="side on"><h3>링크만으로 되는 것</h3><p>이름과 4자리로 시작, 다이어리 만들기와 링크 초대, 쓰기·책갈피·P.S., 비밀 글, 익명 데이, 이미지 저장</p></div>
       <div class="side"><h3>아직 안 되는 것</h3><p>알림(웹이라 카톡 공유로 대신한다), ‘연인끼리’ 다이어리(버튼만 있고 닫혀 있다), 진짜 로그인, 실제 휴대폰에서의 책장 끌기 손맛</p></div>
     </div>
     <p class="note">다음 한 달: 3~5명 친구 무리 세 곳에 다이어리 한 권씩. 2주 동안 아무도 안 써 준 날이 얼마나 되는지 잰다.</p>` },

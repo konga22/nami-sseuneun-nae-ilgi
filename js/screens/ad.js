@@ -1,4 +1,4 @@
-// 익명 글 작성자 보기: 누른 사람만 5초 광고(우리 형제 앱 '얍' 홍보)를 보고, 그 사람에게만 이름이 나온다. 다른 사람에게는 계속 '익명'.
+// 익명 글 작성자 보기: 누른 사람만 5초 광고(우리 형제 앱 '얍' 홍보)를 보고, 끝나면 바로 글로 돌아가 사진 아래에 이름이 나온다(그 사람에게만). 다른 사람에게는 계속 '익명'.
 import { h } from '../util.js';
 import { toast, errMsg } from '../ui.js';
 
@@ -16,15 +16,13 @@ export async function mount({ params, go, api }) {
     sec);
   t = setInterval(() => {
     if (--n > 0) { sec.textContent = `${n}초 뒤에 닫을 수 있어요`; close.textContent = `${n}초 기다리는 중`; return; }
-    clearInterval(t); sec.textContent = ''; close.disabled = false; close.textContent = '광고 닫고 이름 보기';
+    clearInterval(t); open();   // 5초가 지나면 따로 누르지 않아도 글로 돌아가 사진 아래에 이름이 나온다
   }, 1000);
-  close.onclick = async () => {
-    if (close.disabled) return; close.disabled = true;
-    try {
-      const r = await api.reveal(id);
-      stage.replaceChildren(h('div', { class: 'by', text: '이 글을 쓴 사람' }), h('div', { class: 'ad__who', text: r.name }), h('p', { text: '이름은 나만 볼 수 있어요.', style: { color: 'var(--sub)' } }));
-      foot.replaceChildren(h('button', { class: 'big', text: '글로 돌아가기', onclick: () => go(`/slip/${id}`, true) }));
-    } catch (e) { toast(errMsg(e)); close.disabled = false; }
-  };
+  async function open() {
+    close.disabled = true; close.textContent = '이름 여는 중'; sec.textContent = '';
+    try { await api.reveal(id); sessionStorage.setItem('ilgi:revealed', id); go(`/slip/${id}`, true); }
+    catch (e) { toast(errMsg(e)); close.disabled = false; close.textContent = '다시 시도'; }
+  }
+  close.onclick = () => { if (!close.disabled) open(); };
   return { el: h('div', { style: { display: 'contents' } }, h('div', { class: 'bar' }), stage, foot), dispose() { clearInterval(t); } };
 }

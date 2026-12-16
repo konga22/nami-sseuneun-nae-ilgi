@@ -86,6 +86,7 @@ export async function mount({ me, go, api }) {
   const el = h('div', { class: 'shelfv' },
     h('div', { class: 'topbar' }, h('h1', { text: '내 책장' }),
       h('div', { class: 'seg', role: 'tablist' }, h('button', { role: 'tab', 'aria-selected': 'true', text: '친구' }), h('button', { role: 'tab', 'aria-selected': 'false', text: '연인', onclick: () => toast('곧 열려요') })),
+      h('button', { class: 'likesbtn', 'aria-label': '좋아요 누른 글 모아보기', onclick: () => go('/likes') }, h('i', { text: '♥' }), '좋아요'),
       h('button', { class: 'me', 'aria-label': '내 계정·사용법', text: initial, onclick: account })),
     stage, desk, foot);
   paintAll(); paintDesk();

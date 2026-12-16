@@ -244,5 +244,30 @@ button.dcard:active { transform: scale(.985); }
 .past .pcell .tag { flex: none; }
 .past .pcell .ink, .past .pcell .pen { flex: 1; min-width: 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 
-/* 2026-12-17: 비밀 스티커는 칸 한가운데(아래로 밀려 다음 칸에 가려지던 것) */
+/* ---------- 2026-12-17: 비밀 스티커는 칸 한가운데, 글 화면은 인스타처럼(사진 → 하트 → 이름 + 글), 좋아요 모아보기 ---------- */
 .cell > .secret-mark, .big-photo .secret-mark { position: absolute !important; left: 50% !important; top: 50% !important; right: auto !important; margin: 0 !important; transform: translate(-50%, -50%) rotate(-6deg); z-index: 3; }
+.igrow { display: flex; align-items: center; gap: 10px; margin: -4px 0 6px; }
+.heart { width: 40px; height: 40px; margin-left: -8px; display: grid; place-items: center; font-size: 26px; line-height: 1; color: var(--ink); background: none !important; box-shadow: none !important; }
+.heart[aria-pressed="true"] { color: var(--red); }
+.heart.pop { animation: heartpop .32s cubic-bezier(.2, .9, .3, 1.4); }
+@keyframes heartpop { 40% { transform: scale(1.3); } 100% { transform: none; } }
+.igrow__hint { font-size: 12px; color: var(--sub); }
+.cap__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; font-size: 15px; margin-bottom: 6px; }
+.cap__who b { font-weight: 700; }
+.cap__who small { flex-basis: 100%; font-size: 12px; color: var(--sub); }
+.cap__who.just b { animation: namein .5s ease-out both; background: linear-gradient(transparent 60%, rgba(184, 55, 47, .16) 60%); }
+@keyframes namein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.cap__reveal { margin-left: 6px; padding: 3px 10px; border-radius: 999px !important; font-size: 12px; font-weight: 600; background: var(--ink) !important; color: #fff !important; box-shadow: none !important; }
+.likesbtn { margin-left: auto; display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border-radius: 999px !important; font-size: 13px; font-weight: 600; background: var(--card) !important; box-shadow: var(--lift) !important; }
+.likesbtn i { font-style: normal; color: var(--red); }
+.likesbtn + .me { margin-left: 0; }
+.lkgrid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px var(--edge) 24px; align-content: start; }
+.lk { position: relative; display: flex; flex-direction: column; text-align: left; background: var(--card) !important; border-radius: 14px !important; box-shadow: var(--lift) !important; overflow: hidden; padding: 0 !important; }
+.lk__pic { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.lk__txt { aspect-ratio: 1; padding: 12px; font-size: 13px; line-height: 19px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; }
+.lk__cap { display: flex; justify-content: space-between; gap: 6px; padding: 8px 10px; font-size: 12px; }
+.lk__cap span { color: var(--sub); }
+.lk__heart { position: absolute; top: 8px; right: 10px; font-style: normal; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .35); font-size: 18px; }
+.lkempty { flex: 1; display: grid; place-content: center; text-align: center; gap: 6px; padding: 0 40px; }
+.lkempty__heart { font-size: 44px; color: var(--sub); }
+.lkempty small { color: var(--sub); line-height: 1.5; }

@@ -12,6 +12,7 @@ const ROUTES = [
   [/^\/marks\/([^/]+)$/, () => import('./screens/marks.js'), true],
   [/^\/slip\/([^/]+)$/, () => import('./screens/slip.js'), true],
   [/^\/ad\/([^/]+)$/, () => import('./screens/ad.js'), true],
+  [/^\/likes$/, () => import('./screens/likes.js'), true],
   [/^\/card\/(day|slip)\/(.+)$/, () => import('./screens/card.js'), true],
   [/^\/?$/, () => import('./screens/shelf.js'), true],
 ];

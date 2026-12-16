@@ -23,7 +23,7 @@ export const SLIDES = [
     <h2>같은 떡볶이 날이,<br>친구가 써 준 한 칸으로 남는다</h2>
     <div class="two">
       <div class="side"><h3>단톡방에서는</h3><p>사진 몇 장과 “ㅋㅋ”. 친구의 하루는 친구가 알아서 적거나 안 적는다.</p></div>
-      <div class="side on"><h3>남이 쓰는 내 일기에서는</h3><p>친구 면의 오늘 칸에 사진 한 장과 두 줄. 친구에게 ‘책갈피’로 도착하고, 친구가 P.S.를 달아 자기 일기에 붙인다.</p><p>한 면이 그달의 한 요일이라, 둘째 주 월요일을 쓸 때 첫째 주 월요일 글이 위에 보인다.</p></div>
+      <div class="side on withshot"><img class="sideshot" src="img/rev-ilgi-slip.jpg" alt=""><h3>남이 쓰는 내 일기에서는</h3><p>친구 면의 오늘 칸에 사진 한 장과 두 줄. 친구에게 ‘책갈피’로 도착하고, 친구가 P.S.를 달아 자기 일기에 붙인다.</p><p>한 면이 그달의 한 요일이라, 둘째 주 월요일을 쓸 때 첫째 주 월요일 글이 위에 보인다.</p></div>
     </div>
     <p class="note">다시 열 이유도 여기서 생긴다. 매일 ‘오늘의 짝’ 한 명을 추천하고, 그날 못 본 친구에게는 ‘상상 일기’로 쓴다. 아무도 안 써 준 날만 내가 연필로 한 줄.</p>` },
 
@@ -43,8 +43,8 @@ export const SLIDES = [
     <h2>같은 칸인데,<br>누가 보느냐에 따라 다르게 보인다</h2>
     <p class="lead">친구에게 쓸 때 ‘비밀’을 켜고 볼 사람 한 명을 고를 수 있다. 무리 전원이 같은 다이어리를 보지만 그 칸만은 달라진다.</p>
     <div class="two">
-      <div class="side on"><h3>비밀을 받은 사람</h3><p>사진, 두 줄, P.S.가 그대로 보인다. 쓴 사람도 자기 글로 본다.</p></div>
-      <div class="side"><h3>무리의 다른 친구</h3><p>같은 칸이 흐리게 보이고 가운데에 손글씨 스티커 “비밀!”이 붙는다. 서버가 원문과 원본 사진을 아예 보내지 않는다. 시험에서 응답 전체에 원문 문장이 한 번도 없었다.</p></div>
+      <div class="side on withshot"><img class="sideshot" src="img/cmp-ilgi-secret-to.jpg" alt=""><h3>비밀을 받은 사람</h3><p>사진, 두 줄, P.S.가 그대로 보인다. 쓴 사람도 자기 글로 본다.</p></div>
+      <div class="side withshot"><img class="sideshot" src="img/cmp-ilgi-secret-other.jpg" alt=""><h3>무리의 다른 친구</h3><p>같은 칸이 흐리게 보이고 가운데에 손글씨 스티커 “비밀!”이 붙는다. 서버가 원문과 원본 사진을 아예 보내지 않는다. 시험에서 응답 전체에 원문 문장이 한 번도 없었다.</p></div>
     </div>` },
 
   { covers: ['예외 상황 대응'], html: `

@@ -103,9 +103,4 @@ export const SLIDES = [
     <h2>오늘 친구 하루를<br><span class="hl">두 줄</span> 대신 적어 주세요</h2>
     <p class="lead" data-url></p>
     <p class="by">감사합니다</p>` },
-  { cls: 'refs', html: `
-    <h2>참고와 출처</h2>
-    <div class="rows">
-      <div><span class="k">11쪽</span><span class="v">화면은 지금 배포된 앱(시연 계정). 출처: TechCrunch 2022.7.11·2022.8.4(NGL 힌트 구독과 가짜 메시지 논란). 우리는 진짜 이름만 보여 준다. 먼저 잴 숫자: 익명 글 중 ‘누가 썼는지 보기’를 누른 비율과 광고를 끝까지 본 비율.</span></div>
-    </div>` },
 ];

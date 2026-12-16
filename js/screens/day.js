@@ -53,7 +53,7 @@ export async function mount({ me, params, q, go, api }) {
       h('div', { class: 'bar__title', style: book.name.length > 9 ? { fontSize: '16px' } : null, text: book.name }),
       h('div', { class: 'bar__side bar__side--r' }, h('button', { text: '카드', 'aria-label': '9:16 카드 만들기', onclick: () => go(`/card/day/${bookId}.${ownerId}.${dow}.${month}`) }), h('button', { class: 'morebtn', 'aria-label': '다이어리 메뉴', text: '⋯', onclick: menu })));
     selRow.replaceChildren(
-      h('button', { class: 'whobtn', 'aria-expanded': peopleOpen, 'aria-label': '누구의 면을 볼지 고르기', onclick: () => { peopleOpen = !peopleOpen; paintPeople(); } }, `${ownerName()}${ownerId === me.id ? ' (나)' : ''}의 면`, h('i', { text: peopleOpen ? '▴' : '▾' })),
+      h('button', { class: 'whobtn', 'aria-expanded': peopleOpen, 'aria-label': '누구 일기를 볼지 고르기', onclick: () => { peopleOpen = !peopleOpen; paintPeople(); } }, ownerId === me.id ? '내 일기' : `${ownerName()} 일기`, h('i', { text: peopleOpen ? '▴' : '▾' })),
       h('div', { class: 'monthnav' },
         h('button', { 'aria-label': '지난달', text: '‹', disabled: month <= oldest, onclick: () => go(pageUrl(ownerId, addMonths(month, -1))) }),
         h('button', { class: 'mlabel', 'aria-label': '다른 달 고르기', text: `${monthNum(month + '-01')}월`, onclick: months }),
@@ -61,7 +61,7 @@ export async function mount({ me, params, q, go, api }) {
   }
   function paintPeople() {
     people.style.display = peopleOpen ? '' : 'none';
-    people.replaceChildren(...book.members.map((m) => h('button', { class: 'who', 'aria-current': m.id === ownerId, onclick: () => go(`/book/${bookId}/${m.id}/${dow}${month === ym(T) ? '' : `?m=${month}`}`) }, m.id === me.id ? `${m.name} (나)` : m.name, m.id === me.id && book.pending ? h('i', { 'aria-label': '책갈피 있음' }) : null)));
+    people.replaceChildren(...book.members.map((m) => h('button', { class: 'who', 'aria-current': m.id === ownerId, onclick: () => go(`/book/${bookId}/${m.id}/${dow}${month === ym(T) ? '' : `?m=${month}`}`) }, m.id === me.id ? '내 일기' : `${m.name} 일기`, m.id === me.id && book.pending ? h('i', { 'aria-label': '책갈피 있음' }) : null)));
     paintBar();
   }
   function paintDays() {

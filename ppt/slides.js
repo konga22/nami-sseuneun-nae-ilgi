@@ -19,13 +19,9 @@ export const SLIDES = [
       <div><span class="k">롤링페이퍼</span><span class="v">생일 같은 날 한 번뿐. 평범한 하루는 남지 않는다</span></div>
     </div>` },
 
-  { covers: ['기존 방식 대비 효용'], html: `
-    <h2>같은 떡볶이 날이,<br>친구가 써 준 한 칸으로 남는다</h2>
-    <div class="two">
-      <div class="side"><h3>단톡방에서는</h3><p>사진 몇 장과 “ㅋㅋ”. 친구의 하루는 친구가 알아서 적거나 안 적는다.</p></div>
-      <div class="side on withshot"><img class="sideshot" src="img/rev-ilgi-slip.jpg" alt=""><h3>남이 쓰는 내 일기에서는</h3><p>친구 면의 오늘 칸에 사진 한 장과 두 줄. 친구에게 ‘책갈피’로 도착하고, 친구가 P.S.를 달아 자기 일기에 붙인다.</p><p>한 면이 그달의 한 요일이라, 둘째 주 월요일을 쓸 때 첫째 주 월요일 글이 위에 보인다.</p></div>
-    </div>
-    <p class="note">다시 열 이유도 여기서 생긴다. 매일 ‘오늘의 짝’ 한 명을 추천하고, 그날 못 본 친구에게는 ‘상상 일기’로 쓴다. 아무도 안 써 준 날만 내가 연필로 한 줄.</p>` },
+  { covers: ['기존 방식 대비 효용'], cls: 'cmp cmp1', html: `
+    <div class="cm-l"><h2>같은 떡볶이 날이,<br>친구가 써 준 한 칸으로 남는다</h2><div class="cm-t"><div class="side"><h3>단톡방에서는</h3><p>사진 몇 장과 “ㅋㅋ”. 친구의 하루는 친구가 알아서 적거나 안 적는다.</p></div><div class="side on"><h3>남이 쓰는 내 일기에서는</h3><p>친구 면의 오늘 칸에 사진 한 장과 두 줄. 친구에게 ‘책갈피’로 도착하고, 친구가 P.S.를 달아 자기 일기에 붙인다.</p><p>한 면이 그달의 한 요일이라, 둘째 주 월요일을 쓸 때 첫째 주 월요일 글이 위에 보인다.</p></div></div><p class="note">다시 열 이유도 여기서 생긴다. 매일 ‘오늘의 짝’ 한 명을 추천하고, 그날 못 본 친구에게는 ‘상상 일기’로 쓴다. 아무도 안 써 준 날만 내가 연필로 한 줄.</p></div>
+    <div class="cm-r"><figure class="on"><img src="img/rev-ilgi-slip.jpg" alt=""><figcaption>남이 쓰는 내 일기에서는</figcaption></figure></div>` },
 
   { covers: ['핵심 작업 완료', '조건 변경', '예외 상황 대응'], cls: 'demo', html: `<div>
     <h2>지금 이 앱으로<br>해 보겠습니다</h2>
@@ -39,13 +35,9 @@ export const SLIDES = [
     <p class="newtab"><a href="/" target="_blank" rel="noopener">새 탭에서 열기</a> · 사진 고르기가 슬라이드 안에서 막히면</p></div>
     <div class="live" id="live"><iframe title="남이 쓰는 내 일기 실제 앱" data-src="/"></iframe></div>` },
 
-  { covers: ['조건 변경'], html: `
-    <h2>같은 칸인데,<br>누가 보느냐에 따라 다르게 보인다</h2>
-    <p class="lead">친구에게 쓸 때 ‘비밀’을 켜고 볼 사람 한 명을 고를 수 있다. 무리 전원이 같은 다이어리를 보지만 그 칸만은 달라진다.</p>
-    <div class="two">
-      <div class="side on withshot"><img class="sideshot" src="img/cmp-ilgi-secret-to.jpg" alt=""><h3>비밀을 받은 사람</h3><p>사진, 두 줄, P.S.가 그대로 보인다. 쓴 사람도 자기 글로 본다.</p></div>
-      <div class="side withshot"><img class="sideshot" src="img/cmp-ilgi-secret-other.jpg" alt=""><h3>무리의 다른 친구</h3><p>같은 칸이 흐리게 보이고 가운데에 손글씨 스티커 “비밀!”이 붙는다. 서버가 원문과 원본 사진을 아예 보내지 않는다. 시험에서 응답 전체에 원문 문장이 한 번도 없었다.</p></div>
-    </div>` },
+  { covers: ['조건 변경'], cls: 'cmp cmp2', html: `
+    <div class="cm-l"><h2>같은 칸인데,<br>누가 보느냐에 따라 다르게 보인다</h2><p class="lead">친구에게 쓸 때 ‘비밀’을 켜고 볼 사람 한 명을 고를 수 있다. 무리 전원이 같은 다이어리를 보지만 그 칸만은 달라진다.</p><div class="cm-t"><div class="side on"><h3>비밀을 받은 사람</h3><p>사진, 두 줄, P.S.가 그대로 보인다. 쓴 사람도 자기 글로 본다.</p></div><div class="side"><h3>무리의 다른 친구</h3><p>같은 칸이 흐리게 보이고 가운데에 손글씨 스티커 “비밀!”이 붙는다. 서버가 원문과 원본 사진을 아예 보내지 않는다. 시험에서 응답 전체에 원문 문장이 한 번도 없었다.</p></div></div></div>
+    <div class="cm-r"><figure class="on"><img src="img/cmp-ilgi-secret-to.jpg" alt=""><figcaption>비밀을 받은 사람</figcaption></figure><figure><img src="img/cmp-ilgi-secret-other.jpg" alt=""><figcaption>무리의 다른 친구</figcaption></figure></div>` },
 
   { covers: ['예외 상황 대응'], html: `
     <h2>잘못 들어오거나 서버가 없어도<br>쓴 글은 잃지 않는다</h2>
@@ -95,10 +87,9 @@ export const SLIDES = [
     </div>
     <p class="note">‘예시 다이어리’의 사람 7명·글 50개는 구경용 예시이고, 시험 계정은 시험 뒤 지웠다. 바깥 사용자는 아직 없다.</p>` },
 
-  { covers: ['수익 모델'], html: `
-    <div class="revtop"><h2>쓰고 읽기는 공짜,<br>‘누가 썼는지’에 광고 5초</h2><div class="money"><div><b>5초</b><span>광고 한 편을 보면 익명 글쓴이가 나에게만</span></div><div><b>주 9.99달러</b><span>NGL ‘누가 보냈는지 힌트’(2022)</span></div><div><b>다음: 책</b><span>한 해 다이어리를 실물 책으로(검증 전)</span></div></div></div>
-    <div class="shots"><figure><img src="img/rev-ilgi-slip.jpg" alt=""><figcaption><b>익명 글</b>사진 아래 ‘누가 썼지? · 광고 5초’</figcaption></figure><figure><img src="img/rev-ilgi-ad.jpg" alt=""><figcaption><b>광고 5초</b>지금은 형제 앱 얍 홍보 자리</figcaption></figure><figure><img src="img/rev-ilgi-reveal.jpg" alt=""><figcaption><b>바로 그 자리에 이름</b>나만 보고, 다른 사람에게는 계속 익명</figcaption></figure></div>
-    <p class="note tiny">화면은 지금 배포된 앱(시연 계정). 출처: TechCrunch 2022.7.11·2022.8.4(NGL 힌트 구독과 가짜 메시지 논란). 우리는 진짜 이름만 보여 준다. 먼저 잴 숫자: 익명 글 중 ‘누가 썼는지 보기’를 누른 비율과 광고를 끝까지 본 비율.</p>` },
+  { covers: ['수익 모델'], cls: 'rev', html: `
+    <div class="rv-l"><h2>쓰고 읽기는 공짜,<br>‘누가 썼는지’에 광고 5초</h2><div class="nums"><div><b>5초</b><span>광고 보면 이름 공개</span></div><div><b>주 9.99달러</b><span>NGL 힌트 구독(2022)</span></div><div><b>다음: 책</b><span>다이어리를 실물 책으로</span></div></div></div>
+    <div class="rv-r"><figure><img src="img/rev-ilgi-slip.jpg" alt=""><figcaption>익명 글</figcaption></figure><figure><img src="img/rev-ilgi-ad.jpg" alt=""><figcaption>광고 5초</figcaption></figure><figure><img src="img/rev-ilgi-reveal.jpg" alt=""><figcaption>그 자리에 이름</figcaption></figure></div>` },
 
   { covers: ['외부 공개 판단'], html: `
     <h2>링크만 받은 친구도<br>여기까지는 혼자 쓸 수 있다</h2>
@@ -112,4 +103,9 @@ export const SLIDES = [
     <h2>오늘 친구 하루를<br><span class="hl">두 줄</span> 대신 적어 주세요</h2>
     <p class="lead" data-url></p>
     <p class="by">감사합니다</p>` },
+  { cls: 'refs', html: `
+    <h2>참고와 출처</h2>
+    <div class="rows">
+      <div><span class="k">11쪽</span><span class="v">화면은 지금 배포된 앱(시연 계정). 출처: TechCrunch 2022.7.11·2022.8.4(NGL 힌트 구독과 가짜 메시지 논란). 우리는 진짜 이름만 보여 준다. 먼저 잴 숫자: 익명 글 중 ‘누가 썼는지 보기’를 누른 비율과 광고를 끝까지 본 비율.</span></div>
+    </div>` },
 ];

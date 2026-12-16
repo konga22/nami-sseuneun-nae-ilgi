@@ -243,3 +243,6 @@ button.dcard:active { transform: scale(.985); }
 .past .pcell .ps { margin: 0 0 0 auto; padding: 0; background: none; font-size: 17px; flex: none; max-width: 40%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .past .pcell .tag { flex: none; }
 .past .pcell .ink, .past .pcell .pen { flex: 1; min-width: 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+/* 2026-12-17: 비밀 스티커는 칸 한가운데(아래로 밀려 다음 칸에 가려지던 것) */
+.cell > .secret-mark, .big-photo .secret-mark { position: absolute !important; left: 50% !important; top: 50% !important; right: auto !important; margin: 0 !important; transform: translate(-50%, -50%) rotate(-6deg); z-index: 3; }

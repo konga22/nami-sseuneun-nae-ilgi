@@ -34,7 +34,7 @@ export async function mount({ me, params, go, api, from }) {
       h('div', { class: 'igrow' }, s.locked ? null : heart, s.locked ? null : h('span', { class: 'igrow__hint', text: '♥ 누른 글은 책장 ‘좋아요’에 모여요' })),
       who, ...body),
     h('div', { class: 'foot' },
-      h('button', { class: 'big', text: '9:16 카드로 저장', onclick: () => go(`/card/slip/${s.id}`) }),
+      h('button', { class: 'big', text: '이미지로 저장', onclick: () => go(`/card/slip/${s.id}`) }),
       s.ownerId !== me.id ? h('div', { style: { display: 'flex', justifyContent: 'center' } }, h('button', { class: 'link', text: '그럼 내 일기도 써 줄래?', onclick: () => share('오늘 내 일기 2줄만 써 줘! 나도 네 일기에 추신 달아 줄게.', joinLink(book.code, me.id, today())) })) : null));
   return { el };
 }

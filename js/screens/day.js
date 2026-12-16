@@ -51,7 +51,7 @@ export async function mount({ me, params, q, go, api }) {
     barEl.replaceChildren(
       h('div', { class: 'bar__side' }, h('button', { class: 'backbtn', 'aria-label': '책장으로', text: '‹', onclick: () => go('/') })),
       h('div', { class: 'bar__title', style: book.name.length > 9 ? { fontSize: '16px' } : null, text: book.name }),
-      h('div', { class: 'bar__side bar__side--r' }, h('button', { text: '카드', 'aria-label': '9:16 카드 만들기', onclick: () => go(`/card/day/${bookId}.${ownerId}.${dow}.${month}`) }), h('button', { class: 'morebtn', 'aria-label': '다이어리 메뉴', text: '⋯', onclick: menu })));
+      h('div', { class: 'bar__side bar__side--r' }, h('button', { text: '카드', 'aria-label': '이미지로 저장', onclick: () => go(`/card/day/${bookId}.${ownerId}.${dow}.${month}`) }), h('button', { class: 'morebtn', 'aria-label': '다이어리 메뉴', text: '⋯', onclick: menu })));
     selRow.replaceChildren(
       h('button', { class: 'whobtn', 'aria-expanded': peopleOpen, 'aria-label': '누구 일기를 볼지 고르기', onclick: () => { peopleOpen = !peopleOpen; paintPeople(); } }, ownerId === me.id ? '내 일기' : `${ownerName()} 일기`, h('i', { text: peopleOpen ? '▴' : '▾' })),
       h('div', { class: 'monthnav' },

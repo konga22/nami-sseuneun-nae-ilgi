@@ -119,7 +119,7 @@ export async function mount({ params, go, api, from }) {
   const back = () => go(from || (kind === 'day' ? `/book/${args[0]}/${args[1]}/${args[2]}` : `/slip/${args[0]}`));
   const copy = async () => { try { await navigator.clipboard.writeText(appBase()); toast('주소를 복사했어요'); } catch { showLink(appBase()); } };
   const el = h('div', { style: { display: 'contents' } },
-    h('div', { class: 'bar' }, h('div', { class: 'bar__side' }, h('button', { class: 'backbtn', 'aria-label': '뒤로', text: '‹', onclick: back })), h('div', { class: 'bar__title', text: '9:16 카드' }), h('div', { class: 'bar__side' })),
+    h('div', { class: 'bar' }, h('div', { class: 'bar__side' }, h('button', { class: 'backbtn', 'aria-label': '뒤로', text: '‹', onclick: back })), h('div', { class: 'bar__title', text: '이미지 저장' }), h('div', { class: 'bar__side' })),
     view, h('div', { class: 'foot' }, save, h('button', { class: 'link', text: '주소 복사 (스토리 링크 스티커용)', onclick: copy })));
   (async () => {
     try {

@@ -68,16 +68,19 @@ export const SLIDES = [
     </div>
     <p class="note">기획 제안도 같은 식으로 걸렀다. “오늘 누구에게 써 줄까”가 어렵다는 문제에 Gemini가 낸 ‘오늘의 짝’과 ‘상상 일기’는 넣었고, 첫 기획의 도장 받기 중심 흐름은 일기답지 않아 뺐다.</p>` },
 
-  { covers: ['Git으로 확인한 개선'], html: `
+  { covers: ['Git으로 확인한 개선'], cls: 'prf', html: `
+    <div class="pf-l">
     <h2>써 보다 보니,<br>지난주 칸에 몰아 쓸 수 있었다</h2>
     <div class="rows">
       <div><span class="k">본 것</span><span class="v">지난주의 빈 칸에도 글과 연필 한 줄을 쓸 수 있었다. 나중에 몰아 쓰면 ‘그날 남이 본 나’라는 뜻이 사라진다</span></div>
       <div><span class="k">원인</span><span class="v">쓸 수 있는 날짜를 화면도 서버도 확인하지 않았다</span></div>
-      <div><span class="k">커밋 027aaf9</span><span class="v">파일 5개, 71줄 추가, 15줄 삭제. 화면은 이번 주 월요일보다 앞선 칸을 ‘지나간 칸’으로 닫고, 서버의 쓰기·연필 함수도 지난주 날짜를 거절한다</span></div>
+      <div><span class="k">해결</span><span class="v">화면은 이번 주 월요일보다 앞선 칸을 ‘지나간 칸’으로 닫고, 서버의 쓰기·연필 함수도 지난주 날짜를 거절하게 했다</span></div>
     </div>
-    <p class="note">방금 시연에서 닫혀 있던 그 칸이다. 12월 12일부터 나흘 동안 커밋 60개, 그중 버그 수정이 12개다.</p>` },
+    <p class="note">커밋 027aaf9(파일 5개, 71줄 추가·15줄 삭제). 방금 시연에서 닫혀 있던 그 칸이다. 12월 12일부터 나흘 동안 커밋 60개, 그중 버그 수정이 12개다.</p></div>
+    <figure class="pf-r"><img src="img/proof-git.png" alt="고친 커밋과 그날 시험 기록을 12월 17일 다시 실행한 화면"></figure>` },
 
-  { covers: ['실제 사용 사례'], html: `
+  { covers: ['실제 사용 사례'], cls: 'prf', html: `
+    <div class="pf-l">
     <h2>친구 무리에게 건네기 전에,<br>시험 계정 셋으로 끝까지 써 봤다</h2>
     <div class="rows">
       <div><span class="k">처음부터 끝까지</span><span class="v">가입, 다이어리 만들기, 링크로 쓰기, 책갈피, P.S., 붙이기, 이미지 저장까지. 친구 글이 주인 화면에 책갈피로 뜨기까지 3.06초</span></div>
@@ -85,7 +88,8 @@ export const SLIDES = [
       <div><span class="k">아무 데나 누르기</span><span class="v">150번 눌러 오류 0. 엉뚱한 주소 15개를 직접 열어 4건을 고쳤다</span></div>
       <div><span class="k">들은 말로 고친 것</span><span class="v">“배경이 너무 현실적, 빈 공간 크고 딱딱함”이라는 말에 실사 배경을 모두 빼고 흰 둥근 카드와 3D 책장으로 다시 만들었다</span></div>
     </div>
-    <p class="note">‘예시 다이어리’의 사람 7명·글 50개는 구경용 예시이고, 시험 계정은 시험 뒤 지웠다. 바깥 사용자는 아직 없다.</p>` },
+    <p class="note">‘예시 다이어리’의 사람 7명·글 50개는 구경용 예시이고, 시험 계정은 시험 뒤 지웠다. 바깥 사용자는 아직 없다.</p></div>
+    <figure class="pf-r"><img src="img/proof-use.png" alt="시험 기록과 다시 돌린 시험을 12월 17일 실행한 화면"></figure>` },
 
   { covers: ['수익 모델'], cls: 'rev', html: `
     <div class="rv-l"><h2>쓰고 읽기는 공짜,<br>‘누가 썼는지’에 광고 5초</h2><div class="nums"><div><b>5초</b><span>광고 보면 이름 공개</span></div><div><b>주 9.99달러</b><span>NGL 힌트 구독(2022)</span></div><div><b>다음: 책</b><span>다이어리를 실물 책으로</span></div></div></div>

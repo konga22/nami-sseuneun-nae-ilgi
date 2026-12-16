@@ -96,15 +96,9 @@ export const SLIDES = [
     <p class="note">‘예시 다이어리’의 사람 7명·글 50개는 구경용 예시이고, 시험 계정은 시험 뒤 지웠다. 바깥 사용자는 아직 없다.</p>` },
 
   { covers: ['수익 모델'], html: `
-    <h2>쓰고 읽는 건 공짜,<br>‘누가 썼는지’와 한 해의 책에 돈을 낸다</h2>
-    <div class="rows">
-      <div><span class="k">무료로 두는 것</span><span class="v">쓰기, 읽기, 비밀 칸, 책갈피, P.S., 9:16 카드. 친구가 써 주는 일이 줄면 앱이 멈춘다</span></div>
-      <div><span class="k">누가 썼는지 보기</span><span class="v">익명 데이 글의 글쓴이는 광고 1편(5초)을 보면 열린다. 지금 앱에 들어 있다(시제품은 가짜 광고). 웹에서는 보상형 광고 자리로 붙인다</span></div>
-      <div><span class="k">선례</span><span class="v">익명 메시지 앱 NGL은 ‘누가 보냈는지 힌트’를 주 9.99달러에 팔았다(2022). 가짜 메시지로 비판받은 것도 같이 봤다. 우리는 진짜 이름만 보여 준다</span></div>
-      <div><span class="k">다음 후보</span><span class="v">한 해가 쌓인 다이어리를 실물 책으로 뽑는 주문형 인쇄. 같은 요일이 쌓인 면이 그대로 책 한 쪽이 된다(아직 검증 전)</span></div>
-      <div><span class="k">먼저 잴 숫자</span><span class="v">익명 데이 글 가운데 ‘누가 썼는지 보기’를 누른 비율과, 그중 광고를 끝까지 본 비율</span></div>
-    </div>
-    <p class="note tiny">출처: TechCrunch 2022.7.11·2022.8.4(NGL 힌트 구독과 가짜 메시지 논란). 결제·실제 광고는 시제품에 붙이지 않았다.</p>` },
+    <div class="revtop"><h2>쓰고 읽기는 공짜,<br>‘누가 썼는지’에 광고 5초</h2><div class="money"><div><b>5초</b><span>광고 한 편을 보면 익명 글쓴이가 나에게만</span></div><div><b>주 9.99달러</b><span>NGL ‘누가 보냈는지 힌트’(2022)</span></div><div><b>다음: 책</b><span>한 해 다이어리를 실물 책으로(검증 전)</span></div></div></div>
+    <div class="shots"><figure><img src="img/rev-ilgi-slip.jpg" alt=""><figcaption><b>익명 글</b>아래 ‘누가 썼는지 보기’</figcaption></figure><figure><img src="img/rev-ilgi-ad.jpg" alt=""><figcaption><b>광고 5초</b>지금은 형제 앱 얍 홍보 자리</figcaption></figure><figure><img src="img/rev-ilgi-reveal.jpg" alt=""><figcaption><b>나만 보는 이름</b>다른 사람에게는 계속 익명</figcaption></figure></div>
+    <p class="note tiny">화면은 지금 배포된 앱(시연 계정). 출처: TechCrunch 2022.7.11·2022.8.4(NGL 힌트 구독과 가짜 메시지 논란). 우리는 진짜 이름만 보여 준다. 먼저 잴 숫자: 익명 글 중 ‘누가 썼는지 보기’를 누른 비율과 광고를 끝까지 본 비율.</p>` },
 
   { covers: ['외부 공개 판단'], html: `
     <h2>링크만 받은 사람에게도<br>여기까지는 맡긴다</h2>
